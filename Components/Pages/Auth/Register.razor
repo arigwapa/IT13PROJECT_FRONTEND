@@ -1,0 +1,373 @@
+@page "/register"
+
+<PageTitle>Create Account - ShoeStore</PageTitle>
+
+<style>
+    /* --- PAGE LAYOUT --- */
+    .register-page-container {
+        background-color: #0C0809;
+        /* Dark Background */
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        font-family: 'Manrope', sans-serif;
+        color: #FDFAFA;
+    }
+
+    .register-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 4rem;
+        max-width: 1200px;
+        width: 100%;
+    }
+
+    @@media (min-width: 1024px) {
+        .register-grid {
+            grid-template-columns: 1fr 1.2fr;
+            align-items: flex-start;
+        }
+    }
+
+    /* --- HEADINGS --- */
+    .page-heading {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        color: #ECCACB;
+        /* Rose Gold Title */
+    }
+
+    .sub-heading {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        color: #FDFAFA;
+    }
+
+    /* --- GOOGLE BUTTON --- */
+    .btn-google {
+        width: 100%;
+        padding: 0.8rem;
+        background-color: transparent;
+        border: 1px solid #FDFAFA;
+        border-radius: 0.5rem;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: background-color 0.2s;
+    }
+
+    .btn-google:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .google-icon {
+        font-size: 1.5rem;
+        /* Google Colors Gradient */
+        background: conic-gradient(from -45deg, #ea4335 110deg, #4285f4 90deg 180deg, #34a853 180deg 270deg, #fbbc05 270deg) 73% 55%/150% 150% no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* --- DIVIDER --- */
+    .divider {
+        margin: 1.5rem 0;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #FDFAFA;
+    }
+
+    /* --- FORM SECTIONS --- */
+    .section-label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #ECCACB;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        background-color: #0c0c0d;
+        /* Dark Input */
+        border: 1px solid #FDFAFA;
+        border-radius: 0.5rem;
+        color: #FDFAFA;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+        border-color: #c4788b;
+    }
+
+    /* --- GENDER CHECKBOXES --- */
+    .gender-group {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .gender-option {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    /* Custom Checkbox Style */
+    .custom-checkbox {
+        appearance: none;
+        -webkit-appearance: none;
+        height: 1.2rem;
+        width: 1.2rem;
+        border: 1px solid #c4788b;
+        /* Pink Border */
+        background-color: transparent;
+        border-radius: 0.2rem;
+        margin-right: 0.5rem;
+        display: grid;
+        place-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .custom-checkbox::before {
+        content: "";
+        width: 0.6rem;
+        height: 0.6rem;
+        background-color: #c4788b;
+        /* Pink Fill */
+        transform: scale(0);
+        transition: 120ms transform ease-in-out;
+    }
+
+    .custom-checkbox:checked::before {
+        transform: scale(1);
+    }
+
+    /* --- TERMS & BUTTONS --- */
+    .terms-group {
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .terms-link {
+        color: #FDFAFA;
+        text-decoration: underline;
+        font-weight: 700;
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 1rem;
+        background-color: #9E6B76;
+        /* Rose Pink */
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        /* Center text */
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        text-transform: uppercase;
+        transition: background-color 0.2s;
+    }
+
+    .btn-register:hover {
+        background-color: #8a5b65;
+    }
+
+    /* --- RIGHT COLUMN (PROMO) --- */
+    .promo-card {
+        background-color: #F9F4F4;
+        /* Light Card */
+        color: #0C0809;
+        /* Dark Text */
+        padding: 3rem;
+        border-radius: 1rem;
+
+        flex-direction: column;
+    }
+
+    .promo-heading {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+    }
+
+    .promo-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .promo-list {
+        list-style-type: disc;
+        padding-left: 1.5rem;
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .promo-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-join {
+        width: 100%;
+        padding: 1rem;
+        background-color: #9E6B76;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        text-transform: uppercase;
+        margin-top: auto;
+        /* Push to bottom */
+        transition: background-color 0.2s;
+    }
+
+    .btn-join:hover {
+        background-color: #8a5b65;
+    }
+
+    /* FontAwesome Arrow styling */
+    .arrow-icon {
+        margin-left: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .div-1 {
+        margin-bottom: 100px;
+    }
+</style>
+
+<div class="register-page-container">
+    <div class="register-grid">
+
+        <div>
+            <h1 class="page-heading">Register</h1>
+            <p class="sub-heading">Sign up with</p>
+
+            <button type="button" class="btn-google">
+                <i class="fa-brands fa-google google-icon"></i>
+                Google Sign Up
+            </button>
+
+            <div class="divider">OR</div>
+
+            <form>
+                <h3 class="section-label">Your Name</h3>
+                <div class="form-group">
+                    <input type="text" class="form-input" placeholder="First Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" class="form-input" placeholder="Last Name" required>
+                </div>
+
+                <h3 class="section-label" style="margin-top: 2rem;">Gender</h3>
+                <div class="gender-group">
+                    <label class="gender-option">
+                        <input type="checkbox" class="custom-checkbox"> Male
+                    </label>
+                    <label class="gender-option">
+                        <input type="checkbox" class="custom-checkbox"> Female
+                    </label>
+                    <label class="gender-option">
+                        <input type="checkbox" class="custom-checkbox"> Other
+                    </label>
+                </div>
+
+                <h3 class="section-label">Login Details</h3>
+                <div class="form-group">
+                    <input type="email" class="form-input" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-input" placeholder="Password" required>
+                    <p style="font-size: 0.75rem; color: #aaa; margin-top: 0.5rem;">
+                        Minimum 8 characters with at least one uppercase, one lowercase, one special character and a
+                        number
+                    </p>
+                </div>
+
+                <div class="terms-group">
+                    <input type="checkbox" class="custom-checkbox" required>
+                    <label>
+                        By clicking 'Log In' you agree to our website Arabesque <a href="#" class="terms-link">Terms &
+                            Conditions</a>, Arabesque <a href="#" class="terms-link">Privacy Notice</a> and <a href="#"
+                            class="terms-link">Terms & Conditions</a>.
+                    </label>
+                </div>
+
+                <div class="terms-group">
+                    <input type="checkbox" class="custom-checkbox">
+                    <label>
+                        Keep me logged in - applies to all log in options below.<br>
+                        <a href="#" style="text-decoration: underline; color: #FDFAFA;">More info</a>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-register">
+                    REGISTER
+                    <i class="fa-solid fa-arrow-right arrow-icon"></i>
+                </button>
+            </form>
+        </div>
+
+        <div class="promo-card">
+            <h2 class="promo-heading">Join Arabesque Club Get Rewarded Today.</h2>
+            <p class="promo-text">
+                As Arabesque club member you get rewarded with what you love for doing what you love. Sign up today and
+                receive immediate access to these Level 1 benefits:
+            </p>
+            <ul class="promo-list">
+                <li>Free shipping</li>
+                <li>A 15% off voucher for your next purchase</li>
+                <li>Access to Members Only products and sales</li>
+                <li>Special offers and promotions</li>
+            </ul>
+            <p class="promo-text">
+                Join now to start earning points, reach new levels and unlock more rewards and benefits from Arabesque.
+            </p>
+
+            <button class="btn-join">
+                JOIN THE CLUB
+                <i class="fa-solid fa-arrow-right arrow-icon"></i>
+            </button>
+        </div>
+
+    </div>
+</div>
+<Footer />
+
+@code {
+    // Add logic for registration here
+}

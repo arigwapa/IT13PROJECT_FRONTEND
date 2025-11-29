@@ -1,0 +1,225 @@
+@using crmproj.Models
+
+<!-- Load Poppins Font (if not already loaded in App.razor) -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    .footer-section {
+        background-color: #E9D5D5;
+        /* The specific pink from your image */
+        color: #0C0809;
+        padding: 4rem 2rem;
+        border-top-left-radius: 2rem;
+        border-top-right-radius: 2rem;
+        font-family: 'Poppins', sans-serif;
+        margin-top: auto;
+        /* Pushes footer to bottom if content is short */
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        max-width: 80rem;
+        margin: 0 auto;
+    }
+
+    @@media (min-width: 1024px) {
+        .footer-grid {
+            grid-template-columns: 1.5fr 1fr 1.5fr;
+            /* Left, Center, Right */
+            align-items: start;
+        }
+    }
+
+    /* --- LEFT: SUBSCRIBE --- */
+    .footer-headline {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.1;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+        color: #0C0809;
+    }
+
+    .footer-sub {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+    }
+
+    .subscribe-box {
+        display: flex;
+        gap: 0.5rem;
+        max-width: 400px;
+    }
+
+    .sub-input {
+        flex: 1;
+        background: transparent;
+        border: 1px solid #0C0809;
+        padding: 0.75rem 1rem;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.9rem;
+        color: #0C0809;
+        outline: none;
+        border-radius: 0;
+        /* Sharp edges like image */
+    }
+
+    .sub-input::placeholder {
+        color: #444;
+    }
+
+    .sub-btn {
+        background-color: #0C0809;
+        color: #E9D5D5;
+        border: 1px solid #0C0809;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.2s;
+        border-radius: 0.25rem;
+    }
+
+    .sub-btn:hover {
+        background-color: transparent;
+        color: #0C0809;
+    }
+
+    /* --- CENTER: LOGO --- */
+    .footer-logo-wrapper {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .footer-logo {
+        font-family: 'Gloock', serif;
+        /* Keeping consistent brand font */
+        font-size: 3.5rem;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+        color: #0C0809;
+        text-decoration: none;
+    }
+
+    .since-text {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    /* --- RIGHT: LINKS --- */
+    .links-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .link-col h4 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #0C0809;
+    }
+
+    .footer-link {
+        display: block;
+        text-decoration: none;
+        color: #0C0809;
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+        transition: opacity 0.2s;
+    }
+
+    .footer-link:hover {
+        opacity: 0.7;
+    }
+
+    .social-icons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .social-icon {
+        font-size: 1.2rem;
+        color: #0C0809;
+        transition: transform 0.2s;
+    }
+
+    .social-icon:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .footer-grid {
+            gap: 3rem;
+            text-align: center;
+        }
+
+        .subscribe-box {
+            margin: 0 auto;
+        }
+
+        .links-grid {
+            text-align: left;
+        }
+    }
+</style>
+
+<footer class="footer-section">
+    <div class="footer-grid">
+
+        <!-- 1. LEFT: SUBSCRIBE -->
+        <div>
+            <h2 class="footer-headline">
+                Join our Arabesque<br>Club & Get 15% Off
+            </h2>
+            <p class="footer-sub">Sign up for free! Join the community.</p>
+
+            <form class="subscribe-box" @onsubmit:preventDefault>
+                <input type="email" class="sub-input" placeholder="Email address" />
+                <button class="sub-btn">Submit</button>
+            </form>
+        </div>
+
+        <!-- 2. CENTER: LOGO -->
+        <div class="footer-logo-wrapper">
+            <a href="/" class="footer-logo">Arabesque.</a>
+            <span class="since-text">Philippines Since 2025</span>
+        </div>
+
+        <!-- 3. RIGHT: LINKS -->
+        <div class="links-grid">
+            <div class="link-col">
+                <h4>Categories</h4>
+                <a href="/shop" class="footer-link">Ballet Sneakers</a>
+                <a href="/shop" class="footer-link">Street Ballet</a>
+            </div>
+
+            <div class="link-col">
+                <h4>Company</h4>
+                <a href="/about" class="footer-link">About</a>
+                <a href="/contact" class="footer-link">Contact</a>
+            </div>
+
+            <div class="link-col">
+                <h4>Follow us</h4>
+                <div class="social-icons">
+                    <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="social-icon"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</footer>

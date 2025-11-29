@@ -1,0 +1,487 @@
+@page "/product/{Id:int}"
+@rendermode InteractiveServer
+@inject crmproj.Services.CartService Cart
+@inject NavigationManager Nav
+@using crmproj.Models
+
+<PageTitle>@selectedShoe?.Name - ShoeStore</PageTitle>
+
+<style>
+    /* --- PAGE CONTAINER --- */
+    .details-container {
+        max-width: 80rem;
+        margin: 0 auto;
+        padding: 2.5rem;
+        font-family: 'Poppins', sans-serif;
+        color: #FDFAFA;
+    }
+
+    /* --- BACK LINK --- */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        color: #9ca3af;
+        text-decoration: none;
+        margin-bottom: 1.5rem;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover {
+        color: #D8AD9C;
+    }
+
+    .back-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-right: 0.25rem;
+    }
+
+    /* --- TOP PRODUCT LAYOUT GRID --- */
+    /* Renamed specifically to avoid conflict with the recommendations grid */
+    .main-details-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+
+    @@media (min-width: 768px) {
+        .main-details-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    /* --- IMAGE SECTION --- */
+    .image-wrapper {
+        background-color: #F3E5E5;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 24rem;
+        overflow: hidden;
+    }
+
+    @@media (min-width: 768px) {
+        .image-wrapper {
+            height: 500px;
+        }
+    }
+
+    .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        filter: drop-shadow(0 20px 25px rgba(0, 0, 0, 0.15));
+        transition: transform 0.5s ease;
+    }
+
+    .product-img:hover {
+        transform: scale(1.05);
+    }
+
+    /* --- DETAILS SECTION --- */
+    .brand-text {
+        color: #D8AD9C;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .product-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #FDFAFA;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+    }
+
+    .price-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .price-text {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #ECCACB;
+        margin-right: 1rem;
+    }
+
+    .review-stars {
+        color: #fbbf24;
+        display: flex;
+        align-items: center;
+    }
+
+    .review-count {
+        color: #9ca3af;
+        font-size: 0.875rem;
+        margin-left: 0.5rem;
+    }
+
+    .product-desc {
+        color: #d1d5db;
+        line-height: 1.625;
+        margin-bottom: 2rem;
+    }
+
+    /* --- SIZE SELECTOR --- */
+    .size-header {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #FDFAFA;
+        margin-bottom: 0.75rem;
+    }
+
+    .size-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+    }
+
+    .size-btn {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.5rem;
+        border: 2px solid #374151;
+        background-color: transparent;
+        color: #9ca3af;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .size-btn:hover {
+        border-color: #D8AD9C;
+        color: #FDFAFA;
+    }
+
+    .size-btn.active {
+        border-color: #c4788b;
+        background-color: #c4788b;
+        color: white;
+    }
+
+    .error-msg {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    /* --- ACTION BUTTONS --- */
+    .action-row {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .add-cart-btn {
+        flex: 1;
+        background-color: #c4788b;
+        color: white;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        font-weight: 700;
+        font-size: 1.125rem;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .add-cart-btn:hover {
+        background-color: #b06a7b;
+    }
+
+    .wishlist-btn {
+        width: 3.5rem;
+        height: 3.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #374151;
+        border-radius: 0.75rem;
+        background-color: transparent;
+        color: #9ca3af;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .wishlist-btn:hover {
+        border-color: #c4788b;
+        color: #c4788b;
+    }
+
+    .footer-secure {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    /* --- NEW PICKS SECTION STYLES --- */
+    .section-header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 3rem;
+        padding-right: 1rem;
+        /* Separator line */
+        border-top: 1px solid #333;
+        padding-top: 3rem;
+        margin-top: 5rem;
+    }
+
+    .section-title {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #ECCACB;
+        line-height: 0.85;
+        margin-bottom: 0;
+        text-transform: uppercase;
+    }
+
+    .shop-drops-btn {
+        background-color: #c4788b;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        margin-bottom: 10px;
+        display: inline-block;
+    }
+
+    .shop-drops-btn:hover {
+        background-color: #b06a7b;
+        transform: translateY(-2px);
+    }
+
+    .recommendation-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+
+    @@media (min-width: 640px) {
+        .recommendation-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (min-width: 768px) {
+        .recommendation-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .recommendation-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    .div-1 {
+        margin-bottom: 100px;
+    }
+</style>
+
+<div class="details-container">
+
+    <a href="/" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" class="back-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+                d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                clip-rule="evenodd" />
+        </svg>
+        Back to Shop
+    </a>
+
+    @if (selectedShoe == null)
+    {
+        <div style="text-align: center; color: #9ca3af; padding: 5rem;">Loading product...</div>
+    }
+    else
+    {
+        <!-- Main Details Layout -->
+        <div class="main-details-grid">
+
+            <div class="image-wrapper">
+                <img src="@selectedShoe.ImageUrl" alt="@selectedShoe.Name" class="product-img" />
+            </div>
+
+            <div>
+                <p class="brand-text">@selectedShoe.Category</p>
+                <h1 class="product-title">@selectedShoe.Name</h1>
+
+                <div class="price-row">
+                    <span class="price-text">₱@selectedShoe.Price.ToString("N2")</span>
+                    <div class="review-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                        <span class="review-count">(42 reviews)</span>
+                    </div>
+                </div>
+
+                <p class="product-desc">
+                    @selectedShoe.Description
+                </p>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 class="size-header">Select Size (US)</h3>
+                    <div class="size-options">
+                        @foreach (var size in new[] { 7, 8, 9, 10, 11, 12 })
+                        {
+                            <button @onclick="() => selectedSize = size"
+                                class="size-btn @(selectedSize == size ? "active" : "")">
+                                @size
+                            </button>
+                        }
+                    </div>
+                    @if (selectedSize == 0)
+                    {
+                        <p class="error-msg">Please select a size</p>
+                    }
+                </div>
+
+                <div class="action-row">
+                    <button @onclick="AddToCart" class="add-cart-btn">
+                        Add to Cart
+                    </button>
+
+                    <button class="wishlist-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <p class="footer-secure">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        style="margin-right: 0.5rem;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                        </path>
+                    </svg>
+                    Secure checkout powered by Stripe
+                </p>
+            </div>
+        </div>
+    }
+
+    <!-- NEW PICKS SECTION -->
+    <div class="section-header-container">
+        <h2 class="section-title">
+            NEW PICKS<br>ARE IN!
+        </h2>
+        <a href="/shop" class="shop-drops-btn">
+            SHOP NOW!
+        </a>
+    </div>
+
+    <div class="recommendation-grid div-1">
+        @foreach (var shoe in FeaturedShoes)
+        {
+            <ProductCard Id="@shoe.Id" Name="@shoe.Name" Category="@shoe.Category" Price="@shoe.Price"
+                ImageUrl="@shoe.ImageUrl" />
+        }
+    </div>
+
+
+</div>
+<Footer />
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Shoe? selectedShoe;
+    private int selectedSize = 0;
+
+    // Data for "New Picks"
+    List<Shoe> FeaturedShoes = new List<Shoe>
+{
+new Shoe { Id = 1, Name = "Pirouette Flow", Price = 2100.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-2.png" },
+new Shoe { Id = 2, Name = "Pirouette Sprint", Price = 2180.00, Category = "Street Ballet Sneakers", ImageUrl =
+"/images/product-3.png" },
+new Shoe { Id = 3, Name = "Velvet Rush", Price = 1845.50, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-4.png" },
+new Shoe { Id = 4, Name = "Leap Stride", Price = 2389.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-5.png" },
+};
+
+    protected override void OnInitialized()
+    {
+        // 1. Define the base data with DESCRIPTIONS
+        var allShoes = new List<Shoe>
+{
+new Shoe {
+Id = 1,
+Name = "Pirouette Flow",
+Price = 2100.99,
+Category = "Ballet Flats Sneakers",
+Description = "Pirouette Flow embodies effortless movement. With a soft, cushioned sole and flexible design, it’s made for those who move with purpose, style, and an air of refined elegance."
+},
+new Shoe {
+Id = 2,
+Name = "Pirouette Sprint",
+Price = 2180.00,
+Category = "Street Ballet Sneakers",
+Description = "Experience fluid motion with PirouetteSprint. Combining ballet elegance with street-ready speed, this pair keeps you moving gracefully while making a bold statement wherever you go."
+},
+new Shoe {
+Id = 3,
+Name = "Velvet Rush",
+Price = 1845.50,
+Category = "Ballet Flats Sneakers",
+Description = "VelvetRush delivers luxury and power in perfect harmony. Smooth textures meet responsive soles, giving you the confidence to move fast, land soft, and turn heads wherever life takes you."
+},
+new Shoe {
+Id = 4,
+Name = "Leap Stride",
+Price = 2389.99,
+Category = "Ballet Flats Sneakers",
+Description = "LeapStride fuses explosive performance with elegant form. Built for speed and comfort, these sneakers let you dominate every stride, whether in the studio or on the street."
+},
+};
+
+        // 2. Find the clicked shoe
+        selectedShoe = allShoes.FirstOrDefault(s => s.Id == Id);
+
+        // 3. LOGIC: Assign the specific images based on ID
+        if (selectedShoe != null)
+        {
+            switch (selectedShoe.Id)
+            {
+                case 1: selectedShoe.ImageUrl = "/images/ProductDetails-2.png"; break;
+                case 2: selectedShoe.ImageUrl = "/images/ProductDetails-3.png"; break;
+                case 3: selectedShoe.ImageUrl = "/images/ProductDetails-4.png"; break;
+                case 4: selectedShoe.ImageUrl = "/images/ProductDetails-5.png"; break;
+                default: selectedShoe.ImageUrl = "/images/default-shoe.png"; break;
+            }
+        }
+    }
+
+    private void AddToCart()
+    {
+        if (selectedSize == 0) return;
+
+        if (selectedShoe != null)
+        {
+            Cart.AddToCart(selectedShoe, selectedSize);
+            Nav.NavigateTo("/cart");
+        }
+    }
+}

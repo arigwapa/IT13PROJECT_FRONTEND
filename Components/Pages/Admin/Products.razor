@@ -1,0 +1,605 @@
+@page "/admin/products"
+@layout crmproj.Components.Layout.AdminLayout
+@using crmproj.Models
+@rendermode InteractiveServer
+
+<PageTitle>Product Inventory - Admin</PageTitle>
+
+<style>
+    /* --- Scoped Styles --- */
+    .page-container {
+        font-family: 'Poppins', sans-serif;
+        color: #1f2937;
+    }
+
+    /* Header & Controls */
+    .main-heading {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #111;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .top-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        gap: 1rem;
+    }
+
+    .control-group-left {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-white {
+        background: white;
+        border: 1px solid #e5e7eb;
+        color: #374151;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-white:hover { border-color: #d1d5db; background: #f9fafb; }
+
+    .badge-count {
+        background-color: #fee2e2;
+        color: #be185d;
+        font-size: 0.75rem;
+        padding: 0.1rem 0.4rem;
+        border-radius: 99px;
+        font-weight: 600;
+    }
+
+    .result-text { font-size: 0.875rem; color: #6b7280; margin-left: 0.5rem; }
+
+    .btn-primary {
+        background-color: #B26B7E;
+        color: white;
+        border: none;
+        padding: 0.5rem 1.25rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(178, 107, 126, 0.3);
+    }
+    .btn-primary:hover { background-color: #9d5668; }
+
+    /* Content Card */
+    .content-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    .card-header-bar {
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 1rem; }
+    .back-arrow { color: #9ca3af; cursor: pointer; }
+    .section-title { font-size: 1.125rem; font-weight: 700; color: #111; }
+    .badge-new { background-color: #f3f4f6; color: #B26B7E; font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; }
+
+    .inner-search { position: relative; }
+    .inner-search input {
+        padding: 0.5rem 2.5rem 0.5rem 2.5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 2rem;
+        width: 250px;
+        font-size: 0.875rem;
+        outline: none;
+    }
+    .inner-search input:focus { border-color: #B26B7E; }
+    .search-icon { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: #9ca3af; }
+    .filter-icon { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); color: #9ca3af; cursor: pointer; }
+
+    /* Table */
+    .custom-table { width: 100%; border-collapse: collapse; }
+    .custom-table th {
+        background-color: #f9fafb;
+        text-align: left;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .custom-table td {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f3f4f6;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        color: #374151;
+    }
+    .custom-table tr:hover { background-color: #fafbff; }
+
+    .col-checkbox input { width: 1.1rem; height: 1.1rem; border-radius: 4px; border: 1px solid #d1d5db; accent-color: #B26B7E; }
+    
+    /* Product Info Cell with Image */
+    .product-info-wrapper { display: flex; align-items: center; gap: 1rem; }
+    .table-thumb { 
+        width: 40px; height: 40px; border-radius: 6px; object-fit: cover; 
+        border: 1px solid #e5e7eb; background-color: #f9fafb;
+    }
+    .product-name-cell { display: flex; flex-direction: column; }
+    .prod-name { font-weight: 600; color: #111; }
+    .prod-sub { font-size: 0.75rem; color: #6b7280; margin-top: 2px; }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #059669;
+        font-weight: 600;
+        font-size: 0.8rem;
+        background: #ecfdf5;
+        padding: 0.25rem 0.75rem;
+        border-radius: 99px;
+    }
+    .status-dot { width: 6px; height: 6px; background-color: #10b981; border-radius: 50%; }
+
+    .action-cell { display: flex; align-items: center; gap: 1rem; }
+    .action-icon { color: #6b7280; cursor: pointer; transition: color 0.2s; }
+    .action-icon:hover { color: #B26B7E; } /* Changed hover to brand color */
+    .view-details { color: #B26B7E; font-weight: 500; font-size: 0.8rem; cursor: pointer; }
+    .view-details:hover { text-decoration: underline; }
+
+    .price-text { font-weight: 600; color: #374151; }
+    .stock-text { color: #374151; }
+    .stock-low { color: #ef4444; font-weight: 600; }
+
+    /* Pagination */
+    .pagination-footer { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; }
+    .page-btn { background: white; border: 1px solid #e5e7eb; padding: 0.4rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; cursor: pointer; color: #374151; }
+    .page-numbers { display: flex; gap: 0.5rem; }
+    .page-num { width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 0.25rem; font-size: 0.875rem; cursor: pointer; }
+    .page-num.active { background-color: #fce7f3; color: #B26B7E; font-weight: 600; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; display:flex; align-items:center; justify-content:center; }
+    .modal-box { background: white; width: 600px; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+    .modal-header { padding: 1rem 1.5rem; border-bottom: 1px solid #e5e7eb; font-weight: 700; color: #1f2937; }
+    .modal-body { padding: 1.5rem; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 0.4rem; }
+    .form-input { width: 100%; border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.5rem; outline: none; font-size: 0.9rem; }
+    .form-input:focus { border-color: #B26B7E; }
+    /* Disabled input style */
+    .form-input:disabled { background-color: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+    
+    /* File Input Specific Styling */
+    .form-input-file { padding: 0.35rem; }
+    .form-input-file::file-selector-button {
+        background-color: #f3f4f6; border: 1px solid #d1d5db; border-radius: 0.25rem; padding: 0.2rem 0.5rem; margin-right: 0.75rem;
+        font-family: 'Poppins', sans-serif; font-size: 0.8rem; cursor: pointer; color: #374151; transition: background-color 0.2s;
+    }
+    .form-input-file::file-selector-button:hover { background-color: #e5e7eb; }
+
+    .modal-footer { padding: 1rem 1.5rem; background: #f9fafb; display: flex; justify-content: flex-end; gap: 0.75rem; }
+
+    /* Image Upload Styles in Modal */
+    .image-upload-container {
+        display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; padding: 1rem;
+        border: 1px dashed #d1d5db; border-radius: 0.5rem; background: #fafafa;
+    }
+    .image-preview-box {
+        width: 80px; height: 80px; border-radius: 0.5rem; background-color: #e5e7eb; overflow: hidden;
+        display: flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; flex-shrink: 0;
+    }
+    .image-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+    .image-input-wrapper { flex: 1; }
+
+    /* View Details Specifics */
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .detail-item { margin-bottom: 1rem; }
+    .detail-label { font-size: 0.75rem; color: #6b7280; font-weight: 600; text-transform: uppercase; margin-bottom: 0.2rem; }
+    .detail-value { font-size: 1rem; color: #111; font-weight: 500; }
+    .detail-image-large { width: 100%; height: 250px; object-fit: cover; border-radius: 0.5rem; border: 1px solid #e5e7eb; }
+</style>
+
+<div class="page-container">
+
+    <div class="main-heading">
+        <span>Product Management</span>
+        <div class="btn-white" style="border-radius: 2rem; padding: 0.5rem 1rem; color: #9ca3af;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <span style="margin-left: 0.5rem;">Search</span>
+        </div>
+    </div>
+
+    <div class="top-controls">
+        <div class="control-group-left">
+            <button class="btn-white">4 Selected</button>
+            <button class="btn-white">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                Filter <span class="badge-count">4</span>
+            </button>
+            <button class="btn-white">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                Filters
+            </button>
+            <span class="result-text">120 Results</span>
+        </div>
+
+        <div class="control-group-left">
+            <button @onclick="OpenAddModal" class="btn-primary">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Add New
+            </button>
+            <button class="btn-white">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                Import/Export
+            </button>
+            <button class="btn-white" style="padding: 0.5rem;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="card-header-bar">
+            <div class="header-left">
+                <svg class="back-arrow" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span class="section-title">Products</span>
+                <span class="badge-new">New Data</span>
+            </div>
+            <div class="inner-search">
+                <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" placeholder="Search" />
+                <svg class="filter-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div style="width: 20px;"></div>
+        </div>
+
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th class="col-checkbox"><input type="checkbox" /></th>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Added-to-Cart</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var shoe in ProductList)
+                {
+                    <tr>
+                        <td class="col-checkbox"><input type="checkbox" /></td>
+                        <td style="font-weight: 500;">#306@(shoe.Id)</td>
+                        <td>
+                            <div class="product-info-wrapper">
+                                <img src="@shoe.ImageUrl" class="table-thumb" alt="Shoe" />
+                                <div class="product-name-cell">
+                                    <span class="prod-name">@shoe.Name</span>
+                                    <span class="prod-sub">@shoe.Brand</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@shoe.Category</td>
+                        <td class="price-text">₱ @shoe.Price.ToString("N2")</td>
+                        <td>
+                            @if(shoe.Stock < 15) {
+                                <span class="stock-low">@shoe.Stock</span>
+                            } else {
+                                <span class="stock-text">@shoe.Stock</span>
+                            }
+                        </td>
+                        <td>@shoe.AddedToCartCount</td>
+                        <td>
+                            <div class="status-badge">
+                                <div class="status-dot"></div> Active
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-cell">
+                                <svg @onclick="() => DeleteProduct(shoe)" class="action-icon" title="Archive" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
+                                </svg>
+                                
+                                <svg @onclick="() => EditProduct(shoe)" class="action-icon" title="Edit" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                </svg>
+                                
+                                <span class="view-details" @onclick="() => OpenDetailsModal(shoe)">View Details</span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="pagination-footer">
+            <button class="page-btn">← Previous</button>
+            <div class="page-numbers">
+                <div class="page-num active">1</div>
+                <div class="page-num">2</div>
+                <div class="page-num">3</div>
+                <div class="page-num">...</div>
+                <div class="page-num">8</div>
+                <div class="page-num">9</div>
+                <div class="page-num">10</div>
+            </div>
+            <button class="page-btn">Next →</button>
+        </div>
+    </div>
+</div>
+
+@if (showAddEditModal)
+{
+    <div class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                @(currentShoe.Id == 0 ? "Add New Product" : "Edit Product")
+            </div>
+            
+            <form @onsubmit="SaveProduct" class="modal-body">
+                
+                <div class="image-upload-container">
+                    <div class="image-preview-box">
+                        @if (!string.IsNullOrEmpty(currentShoe.ImageUrl))
+                        {
+                            <img src="@currentShoe.ImageUrl" />
+                        }
+                        else
+                        {
+                            <span style="font-size: 0.7rem; color: #9ca3af;">No Image</span>
+                        }
+                    </div>
+                    <div class="image-input-wrapper">
+                        <label class="form-label">Upload Product Image</label>
+                        <InputFile OnChange="HandleFileSelection" class="form-input form-input-file" accept="image/*" />
+                        <p style="font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem;">Supported formats: .jpg, .png</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Name</label>
+                        <input @bind="currentShoe.Name" required class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">Sub-Category/Brand</label>
+                        <input @bind="currentShoe.Brand" required class="form-input">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Category</label>
+                        <select @bind="currentShoe.Category" class="form-input">
+                            <option>Street Ballet Sneakers</option>
+                            <option>Ballet Flat Sneakers</option>
+                            <option>Running</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Price (₱)</label>
+                        <input @bind="currentShoe.Price" type="number" step="0.01" required class="form-input">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <label class="form-label">Stock</label>
+                        <input @bind="currentShoe.Stock" type="number" required class="form-input" disabled>
+                    </div>
+                    <div>
+                        <label class="form-label">Added to Cart Count</label>
+                        <input @bind="currentShoe.AddedToCartCount" type="number" class="form-input">
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" @onclick="() => showAddEditModal = false" class="btn-white">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (showDetailsModal)
+{
+    <div class="modal-overlay">
+        <div class="modal-box" style="width: 700px;">
+            <div class="modal-header">
+                Product Details
+            </div>
+            
+            <div class="modal-body">
+                <div class="details-grid">
+                    <div>
+                        @if (!string.IsNullOrEmpty(currentShoe.ImageUrl))
+                        {
+                            <img src="@currentShoe.ImageUrl" class="detail-image-large" />
+                        }
+                        else
+                        {
+                            <div class="detail-image-large" style="background:#f3f4f6; display:flex; align-items:center; justify-content:center; color:#9ca3af;">No Image</div>
+                        }
+                    </div>
+
+                    <div>
+                        <div class="detail-item">
+                            <div class="detail-label">Product Name</div>
+                            <div class="detail-value" style="font-size: 1.25rem;">@currentShoe.Name</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Brand / Sub-Category</div>
+                            <div class="detail-value">@currentShoe.Brand</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Category</div>
+                            <div class="detail-value">@currentShoe.Category</div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 2rem;">
+                            <div class="detail-item">
+                                <div class="detail-label">Price</div>
+                                <div class="detail-value" style="color: #B26B7E;">₱ @currentShoe.Price.ToString("N2")</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Stock</div>
+                                <div class="detail-value">@currentShoe.Stock Units</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Status</div>
+                            <div class="status-badge" style="margin-top: 0.25rem;">
+                                <div class="status-dot"></div> @currentShoe.Status
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" @onclick="() => showDetailsModal = false" class="btn-white">Close</button>
+                <button type="button" @onclick="() => { showDetailsModal = false; EditProduct(currentShoe); }" class="btn-primary">Edit This Product</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    public class Shoe
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Brand { get; set; } = "";
+        public string Category { get; set; } = "";
+        public double Price { get; set; }
+        public int Stock { get; set; }
+        public string ImageUrl { get; set; } = "";
+        public int AddedToCartCount { get; set; }
+        public string Status { get; set; } = "Active";
+        public string Description { get; set; } = ""; 
+    }
+
+    private List<Shoe> ProductList = new List<Shoe>
+    {
+        new Shoe { Id = 6, Name = "Pliey Perfect", Brand = "Ballet Flat Sneakers", Category = "Ballet Flat Sneakers", Price = 2034.00, Stock = 235, AddedToCartCount = 235, Status = "Active", ImageUrl = "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=200&auto=format&fit=crop" },
+        new Shoe { Id = 5, Name = "Pirouette Pointe", Brand = "Street Ballet Sneakers", Category = "Street Ballet Sneakers", Price = 2034.00, Stock = 768, AddedToCartCount = 768, Status = "Active", ImageUrl = "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=200&auto=format&fit=crop" },
+        new Shoe { Id = 4, Name = "Arabesque Grace", Brand = "Ballet Flat Sneakers", Category = "Ballet Flat Sneakers", Price = 2034.00, Stock = 645, AddedToCartCount = 645, Status = "Active", ImageUrl = "https://images.unsplash.com/photo-1560769629-975ec94e6a86?q=80&w=200&auto=format&fit=crop" },
+        new Shoe { Id = 3, Name = "Flower Pointe", Brand = "Ballet Flat Sneakers", Category = "Ballet Flat Sneakers", Price = 2034.00, Stock = 234, AddedToCartCount = 234, Status = "Active", ImageUrl = "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?q=80&w=200&auto=format&fit=crop" },
+        new Shoe { Id = 2, Name = "Pas Deveign", Brand = "Street Ballet Sneakers", Category = "Street Ballet Sneakers", Price = 2034.00, Stock = 10, AddedToCartCount = 10, Status = "Active", ImageUrl = "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=200&auto=format&fit=crop" },
+        new Shoe { Id = 1, Name = "Tutu Twirl Velvet", Brand = "Street Ballet Sneakers", Category = "Street Ballet Sneakers", Price = 2034.00, Stock = 124, AddedToCartCount = 124, Status = "Active", ImageUrl = "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?q=80&w=200&auto=format&fit=crop" },
+        new Shoe { Id = 0, Name = "Ballet Bloom", Brand = "Ballet Flat Sneakers", Category = "Ballet Flat Sneakers", Price = 2034.00, Stock = 54, AddedToCartCount = 54, Status = "Active", ImageUrl = "https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=200&auto=format&fit=crop" },
+    };
+
+    private bool showAddEditModal = false;
+    private bool showDetailsModal = false;
+    private Shoe currentShoe = new Shoe();
+
+    private void OpenAddModal()
+    {
+        currentShoe = new Shoe();
+        showAddEditModal = true;
+    }
+
+    private void EditProduct(Shoe shoe)
+    {
+        currentShoe = new Shoe 
+        { 
+            Id = shoe.Id, 
+            Name = shoe.Name, 
+            Brand = shoe.Brand, 
+            Category = shoe.Category,
+            Price = shoe.Price, 
+            Stock = shoe.Stock,
+            AddedToCartCount = shoe.AddedToCartCount,
+            Status = shoe.Status,
+            ImageUrl = shoe.ImageUrl
+        };
+        showAddEditModal = true;
+    }
+
+    private void OpenDetailsModal(Shoe shoe)
+    {
+        currentShoe = shoe;
+        showDetailsModal = true;
+    }
+
+    private async Task HandleFileSelection(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file != null)
+        {
+            var maxFileSize = 5 * 1024 * 1024;
+            var format = "image/png";
+            try 
+            {
+                var resizedImage = await file.RequestImageFileAsync(format, 400, 400);
+                var buffer = new byte[resizedImage.Size];
+                await resizedImage.OpenReadStream(maxFileSize).ReadAsync(buffer);
+                var imageData = Convert.ToBase64String(buffer);
+                currentShoe.ImageUrl = $"data:{format};base64,{imageData}";
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+            }
+        }
+    }
+
+    private void SaveProduct()
+    {
+        if (currentShoe.Id == 0)
+        {
+            currentShoe.Id = ProductList.Count > 0 ? ProductList.Max(p => p.Id) + 1 : 1;
+            if(string.IsNullOrEmpty(currentShoe.ImageUrl)) 
+            {
+                currentShoe.ImageUrl = "https://via.placeholder.com/150?text=No+Image";
+            }
+            ProductList.Insert(0, currentShoe);
+        }
+        else
+        {
+            var existing = ProductList.FirstOrDefault(p => p.Id == currentShoe.Id);
+            if (existing != null)
+            {
+                existing.Name = currentShoe.Name;
+                existing.Brand = currentShoe.Brand;
+                existing.Category = currentShoe.Category;
+                existing.Price = currentShoe.Price;
+                existing.Stock = currentShoe.Stock;
+                existing.AddedToCartCount = currentShoe.AddedToCartCount;
+                existing.ImageUrl = currentShoe.ImageUrl;
+            }
+        }
+        showAddEditModal = false;
+    }
+
+    private void DeleteProduct(Shoe shoe)
+    {
+        ProductList.Remove(shoe);
+    }
+}

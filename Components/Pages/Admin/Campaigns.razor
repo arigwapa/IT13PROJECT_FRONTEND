@@ -1,0 +1,253 @@
+@page "/admin/campaigns"
+@layout crmproj.Components.Layout.AdminLayout
+@using crmproj.Services
+@rendermode InteractiveServer
+
+<PageTitle>Email Campaigns - Admin</PageTitle>
+
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Email Campaigns</h1>
+        <p class="text-gray-600 text-sm">Create and track marketing blasts.</p>
+    </div>
+    <button @onclick="OpenNewModal" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition flex items-center shadow-md">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        Create Campaign
+    </button>
+</div>
+
+<div class="grid grid-cols-1 gap-6">
+    @foreach (var camp in DataStore.Campaigns)
+    {
+        <div @onclick="() => ViewDetails(camp)" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 flex flex-col md:flex-row justify-between items-center cursor-pointer hover:border-blue-400 hover:shadow-md transition duration-200 group">
+            
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center space-x-3 mb-1">
+                    <h3 class="text-lg font-bold text-gray-900 truncate group-hover:text-blue-600">@camp.Name</h3>
+                    @if(camp.Status == "Sent") { <span class="px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-800">Sent</span> }
+                    else if(camp.Status == "Draft") { <span class="px-2 py-0.5 rounded text-xs font-bold bg-gray-100 text-gray-800">Draft</span> }
+                    else { <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800">Scheduled</span> }
+                </div>
+                <p class="text-sm text-gray-500">Subject: <span class="italic">"@camp.Subject"</span></p>
+                <p class="text-xs text-gray-400 mt-1">Sent to: <strong>@camp.Audience</strong> on @camp.SentDate.ToShortDateString()</p>
+            </div>
+
+            @if (camp.Status == "Sent")
+            {
+                <div class="flex space-x-8 mt-4 md:mt-0 pointer-events-none"> <div class="text-center">
+                        <span class="block text-2xl font-bold text-gray-800">@camp.Recipients</span>
+                        <span class="text-xs text-gray-500 uppercase">Sent</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="block text-2xl font-bold text-blue-600">@((camp.Opened / (double)(camp.Recipients == 0 ? 1 : camp.Recipients) * 100).ToString("0"))%</span>
+                        <span class="text-xs text-gray-500 uppercase">Open Rate</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="block text-2xl font-bold text-green-600">@((camp.Clicked / (double)(camp.Recipients == 0 ? 1 : camp.Recipients) * 100).ToString("0"))%</span>
+                        <span class="text-xs text-gray-500 uppercase">Click Rate</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (viewModalOpen && selectedCampaign != null)
+{
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-75 overflow-y-auto h-full w-full flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl flex overflow-hidden max-h-[90vh]">
+            
+            <div class="w-1/2 p-8 border-r border-gray-200 overflow-y-auto">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">@selectedCampaign.Name</h2>
+                        <p class="text-sm text-gray-500">Sent on @selectedCampaign.SentDate.ToLongDateString()</p>
+                    </div>
+                    <span class="px-2 py-1 rounded text-xs font-bold bg-green-100 text-green-800">Sent</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-xs text-gray-500 uppercase">Total Recipients</p>
+                        <p class="text-2xl font-bold text-gray-900">@selectedCampaign.Recipients</p>
+                    </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-xs text-gray-500 uppercase">Audience</p>
+                        <p class="text-sm font-bold text-gray-900">@selectedCampaign.Audience</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-bold text-gray-700">Open Rate</span>
+                            <span class="font-bold text-blue-600">@((selectedCampaign.Opened / (double)(selectedCampaign.Recipients == 0 ? 1 : selectedCampaign.Recipients) * 100).ToString("0"))%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div class="bg-blue-600 h-2.5 rounded-full" style="width: @((selectedCampaign.Opened / (double)(selectedCampaign.Recipients == 0 ? 1 : selectedCampaign.Recipients) * 100).ToString("0"))%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">@selectedCampaign.Opened users opened this email</p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-bold text-gray-700">Click Rate</span>
+                            <span class="font-bold text-green-600">@((selectedCampaign.Clicked / (double)(selectedCampaign.Recipients == 0 ? 1 : selectedCampaign.Recipients) * 100).ToString("0"))%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div class="bg-green-600 h-2.5 rounded-full" style="width: @((selectedCampaign.Clicked / (double)(selectedCampaign.Recipients == 0 ? 1 : selectedCampaign.Recipients) * 100).ToString("0"))%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">@selectedCampaign.Clicked users clicked a link</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 border-t pt-6">
+                        <button @onclick="() => viewModalOpen = false" class="w-full bg-gray-200 text-gray-800 py-2 rounded-lg font-bold hover:bg-gray-300">Close Details</button>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-100 p-8 flex items-center justify-center">
+                <div class="w-full max-w-sm bg-white rounded-lg shadow-xl overflow-hidden border border-gray-200 h-full overflow-y-auto">
+                    <div class="bg-blue-600 p-4 text-white text-center">
+                        <span class="font-bold text-lg">ShoeStore</span>
+                    </div>
+                    
+                    <div class="p-6">
+                        <p class="text-xs text-gray-400 mb-4 border-b pb-2">
+                            <strong>Subject:</strong> @selectedCampaign.Subject
+                        </p>
+                        
+                        <div class="text-gray-800 text-sm whitespace-pre-wrap leading-relaxed">
+                            @selectedCampaign.Body.Replace("{Name}", "John").Replace("{Discount}", "SAVE20")
+                        </div>
+
+                        <div class="mt-8 text-center">
+                            <a href="#" class="inline-block bg-blue-600 text-white text-xs font-bold py-3 px-6 rounded-full pointer-events-none">Shop Now</a>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-3 text-center text-xs text-gray-400">
+                        &copy; 2025 ShoeStore Inc. | Unsubscribe
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (createModalOpen)
+{
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-75 overflow-y-auto h-full w-full flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[80vh] flex overflow-hidden">
+            
+            <div class="w-1/2 p-8 overflow-y-auto border-r border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Compose Email</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Campaign Name</label>
+                        <input @bind="newCampaign.Name" type="text" placeholder="e.g. Summer Flash Sale" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Target Audience</label>
+                        <select @bind="newCampaign.Audience" class="w-full border rounded-lg px-3 py-2 bg-white">
+                            <option>All Customers (2,400)</option>
+                            <option>Abandoned Cart Users (12)</option>
+                            <option>VIP Customers (85)</option>
+                            <option>Inactive > 30 Days (400)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Subject Line</label>
+                        <input @bind="newSubject" @bind:event="oninput" type="text" placeholder="Don't miss out!" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-sm font-bold text-gray-700">Email Body</label>
+                            <div class="space-x-1">
+                                <button @onclick='() => InsertTag("{Name}")' class="text-xs bg-gray-200 px-2 py-1 rounded hover:bg-gray-300">+{Name}</button>
+                                <button @onclick='() => InsertTag("{Discount}")' class="text-xs bg-gray-200 px-2 py-1 rounded hover:bg-gray-300">+{Discount}</button>
+                            </div>
+                        </div>
+                        <textarea @bind="newBody" @bind:event="oninput" rows="10" class="w-full border rounded-lg px-3 py-2 font-mono text-sm" placeholder="Write your message here..."></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-between">
+                    <button @onclick="() => createModalOpen = false" class="text-gray-500 font-bold hover:text-gray-700">Cancel</button>
+                    <button @onclick="SendCampaign" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        Send Now
+                    </button>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-100 p-8 flex items-center justify-center">
+                <div class="w-full max-w-sm bg-white rounded-lg shadow-xl overflow-hidden border border-gray-200">
+                    <div class="bg-blue-600 p-4 text-white text-center"><span class="font-bold text-lg">ShoeStore</span></div>
+                    <div class="p-6">
+                        <p class="text-xs text-gray-400 mb-4 border-b pb-2"><strong>Subject:</strong> @(string.IsNullOrEmpty(newSubject) ? "(No Subject)" : newSubject)</p>
+                        <div class="text-gray-800 text-sm whitespace-pre-wrap leading-relaxed">
+                            @(string.IsNullOrEmpty(newBody) ? "(Start typing to preview...)" : newBody.Replace("{Name}", "John").Replace("{Discount}", "SAVE20"))
+                        </div>
+                        <div class="mt-8 text-center"><a href="#" class="inline-block bg-blue-600 text-white text-xs font-bold py-3 px-6 rounded-full">Shop Now</a></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+@code {
+    // 1. DATA (Using Shared DataStore)
+    // Removed local CampaignList
+
+    // 2. STATE
+    private bool createModalOpen = false;
+    private bool viewModalOpen = false;
+    
+    private EmailCampaign newCampaign = new EmailCampaign();
+    private EmailCampaign? selectedCampaign;
+    
+    private string newSubject = "";
+    private string newBody = "";
+
+    // 3. ACTIONS
+    private void OpenNewModal()
+    {
+        newCampaign = new EmailCampaign();
+        newSubject = "";
+        newBody = "Hi {Name},\n\nWe noticed you haven't visited in a while. Use code {Discount} for 20% off your next order!\n\nCheers,\nShoeStore Team";
+        createModalOpen = true;
+    }
+
+    private void ViewDetails(EmailCampaign camp)
+    {
+        selectedCampaign = camp;
+        viewModalOpen = true;
+    }
+
+    private void InsertTag(string tag)
+    {
+        newBody += tag;
+    }
+
+    private void SendCampaign()
+    {
+        newCampaign.Id = DataStore.Campaigns.Count + 1;
+        newCampaign.Subject = newSubject;
+        newCampaign.Body = newBody; 
+        newCampaign.Status = "Sent"; 
+        newCampaign.SentDate = DateTime.Now;
+        newCampaign.Recipients = 2400; 
+        newCampaign.Opened = 0;
+        newCampaign.Clicked = 0;
+        
+        DataStore.Campaigns.Insert(0, newCampaign);
+        createModalOpen = false;
+    }
+}

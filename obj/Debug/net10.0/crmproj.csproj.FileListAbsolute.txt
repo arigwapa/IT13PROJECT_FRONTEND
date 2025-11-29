@@ -1,0 +1,77 @@
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\appsettings.Development.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\appsettings.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\package-lock.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\package.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\crmproj.staticwebassets.runtime.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\crmproj.staticwebassets.endpoints.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\crmproj.exe
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\crmproj.deps.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\crmproj.runtimeconfig.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\crmproj.dll
+C:\Users\arian\Documents\IT13PROJECT\crmproj\bin\Debug\net10.0\crmproj.pdb
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\EmbeddedAttribute.cs
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\ValidatableTypeAttribute.cs
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\rpswa.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.AssemblyInfoInputs.cache
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.AssemblyInfo.cs
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.csproj.CoreCompileInputs.cache
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\rjimswa.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\scopedcss\bundle\crmproj.styles.css
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\compressed\iix906e53g-{0}-khy4lop6wu-khy4lop6wu.gz
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\compressed\e8ihmpvltc-{0}-7and8guzmx-7and8guzmx.gz
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\compressed\r5omq6vz8u-{0}-j8lzlu28q6-j8lzlu28q6.gz
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\compressed\uxvterygww-{0}-u1n4jc5v46-u1n4jc5v46.gz
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\staticwebassets.build.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\staticwebassets.build.json.cache
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\staticwebassets.development.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\staticwebassets.build.endpoints.json
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\swae.build.ex.cache
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.dll
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\refint\crmproj.dll
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.pdb
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\crmproj.genruntimeconfig.cache
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\ref\crmproj.dll
+C:\Users\arian\Documents\IT13PROJECT\crmproj\obj\Debug\net10.0\compressed\biud25hl0b-{0}-i2pd8yhdgq-i2pd8yhdgq.gz
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\appsettings.Development.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\appsettings.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\package-lock.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\package.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\crmproj.staticwebassets.runtime.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\crmproj.staticwebassets.endpoints.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\crmproj.exe
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\crmproj.deps.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\crmproj.runtimeconfig.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\crmproj.dll
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\bin\Debug\net10.0\crmproj.pdb
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\EmbeddedAttribute.cs
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\ValidatableTypeAttribute.cs
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\rpswa.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.AssemblyInfoInputs.cache
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.AssemblyInfo.cs
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.csproj.CoreCompileInputs.cache
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\rjimswa.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\scopedcss\bundle\crmproj.styles.css
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\compressed\iix906e53g-{0}-khy4lop6wu-khy4lop6wu.gz
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\compressed\biud25hl0b-{0}-i2pd8yhdgq-i2pd8yhdgq.gz
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\compressed\pmjksuj411-{0}-kqmh6qahlf-kqmh6qahlf.gz
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\compressed\e8ihmpvltc-{0}-7and8guzmx-7and8guzmx.gz
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\compressed\r5omq6vz8u-{0}-j8lzlu28q6-j8lzlu28q6.gz
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\compressed\uxvterygww-{0}-u1n4jc5v46-u1n4jc5v46.gz
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\staticwebassets.build.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\staticwebassets.build.json.cache
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\staticwebassets.development.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\staticwebassets.build.endpoints.json
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\swae.build.ex.cache
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.dll
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\refint\crmproj.dll
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.pdb
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\crmproj.genruntimeconfig.cache
+C:\Users\arian\Documents\IT13PROJECT - Copy - Copy\crmproj\obj\Debug\net10.0\ref\crmproj.dll

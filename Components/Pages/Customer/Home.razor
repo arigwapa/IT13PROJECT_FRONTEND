@@ -1,0 +1,450 @@
+﻿@page "/"
+@using crmproj.Models
+
+<PageTitle>Shoe Store - Home</PageTitle>
+
+<style>
+    /* --- 1. MAIN LAYOUT --- */
+    .home-container {
+        background-color: #0C0809;
+        min-height: 100vh;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* --- 2. HERO SECTION --- */
+    .hero-banner {
+        position: relative;
+
+        /* --- CHANGED: Use Image instead of Gradient --- */
+        background-image: url('/images/bgheader.png');
+        background-size: cover;
+        /* Ensures image covers the entire 40rem height */
+        background-position: center;
+        /* Centers the image */
+        background-repeat: no-repeat;
+
+        /* No rounded corners */
+        border-radius: 0;
+
+        padding: 2.5rem;
+        margin-bottom: 2.5rem;
+        color: white;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+        /* Layout & Sizing */
+        height: 40rem;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+
+        /* Force Full Screen Width */
+        width: 100vw;
+        margin-left: calc(50% - 50vw);
+        margin-right: calc(50% - 50vw);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        /* Center text within its container */
+        margin-top: 1rem;
+        /* Adjust top margin */
+    }
+
+    .hero-subtitle {
+        color: #FDFAFA;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+        color: #D8AD9C;
+        font-size: 10.7rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+
+        /* --- NEW PROPERTIES --- */
+        white-space: nowrap;
+        text-align: center;
+        width: 100%;
+
+        /* --- FONT UPDATE --- */
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .hero-desc {
+        color: #FDFAFA;
+        font-size: 20px;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-image {
+        position: absolute;
+        /* Higher Z-Index puts image IN FRONT of text */
+        z-index: 10;
+
+        /* Centering the image */
+        left: 50%;
+
+        /* UPDATED: Negative bottom moves it down slightly */
+        bottom: -15%;
+
+        transform: translateX(-50%);
+
+        /* Keep height large */
+        height: 130%;
+
+        /* Keep width auto so the shoes don't get squashed/stretched */
+        width: auto;
+
+        /* Ensures the whole shoe is visible inside the box */
+        object-fit: contain;
+    }
+
+    /* --- 3. SEARCH BAR --- */
+    .search-container {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 3rem;
+    }
+
+    .search-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 32rem;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        border-radius: 9999px;
+        border: 1px solid #d1d5db;
+        outline: none;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+        box-shadow: 0 0 0 2px #6b7280;
+    }
+
+    /* --- 4. SECTION HEADING --- */
+    .section-header-container {
+        display: flex;
+        justify-content: space-between;
+        /* Pushes text left, button right */
+        align-items: flex-end;
+        /* Aligns them to the bottom baseline */
+        /* Space below the header */
+        padding-right: 1rem;
+        /* Prevents button from touching edge */
+        transform: translateY(70px);
+        padding: 4rem 1rem;
+
+    }
+
+    /* --- THE TEXT (Left) --- */
+    .section-title {
+        font-size: 4rem;
+        /* Big text like the photo */
+        font-weight: 600;
+        color: #F9EFEF;
+        /* Light Pink Text */
+        line-height: 0.85;
+        /* Tight stacking */
+        margin-bottom: 0;
+        /* Remove margin so button aligns correctly */
+        text-transform: uppercase;
+        color: #ECCACB;
+        font-family: 'Poppins', sans-serif;
+
+
+    }
+
+    /* --- THE BUTTON (Right) --- */
+    .shop-drops-btn {
+        background-color: #c4788b;
+        /* Rose/Mauve color */
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        /* Slightly rounded corners */
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        margin-bottom: 10px;
+        /* Slight lift to match baseline visually */
+    }
+
+    .shop-drops-btn:hover {
+        background-color: #b06a7b;
+        transform: translateY(-2px);
+    }
+
+
+    /* --- 5. PRODUCT GRID --- */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.5rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+
+        transform: translateY(40px);
+    }
+
+    /* --- CATEGORIES SECTION STYLES --- */
+    .categories-section {
+        /* Dark background from your theme */
+        padding: 1rem 1rem;
+        /* Spacing around the section */
+        font-family: 'Poppins', sans-serif;
+        transform: translateY(-80px);
+        margin-bottom: 6rem;
+
+    }
+
+    .section-title-categories {
+        font-size: 3.5rem;
+        /* text-4xl */
+        font-weight: 600;
+        /* Semi bold */
+        color: #ECCACB;
+        /* Light pink color */
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+    }
+
+    /* --- CARD STYLES --- */
+    /* --- NEW WRAPPER STYLE --- */
+    /* This applies the design to the main container */
+    .categories-wrapper {
+        background-color: white;
+        /* White Background */
+        border-radius: 5rem 0 0 0;
+        /* Round Top-Left Corner ONLY (approx 80px) */
+        padding: 3rem;
+        /* Internal spacing */
+        overflow: hidden;
+        height: 500px;
+    }
+
+    .category-card {
+        position: relative;
+        display: block;
+        text-decoration: none;
+        color: #0C0809;
+        /* No background here, it uses the parent's white background */
+        background-color: transparent;
+        transition: transform 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .category-card:hover {
+        transform: translateY(-5px);
+    }
+
+    /* Image - Centered and contained */
+    .category-image {
+        width: 100%;
+        flex-grow: 1;
+        height: 0;
+        min-height: 0;
+        object-fit: cover;
+        object-position: center;
+        margin-bottom: 1rem;
+        flex-grow: 1;
+        border-radius: 1rem;
+    }
+
+    .category-content {
+        padding: 1.5rem;
+        flex-grow: 1;
+        /* Fills remaining space */
+        display: flex;
+        align-items: flex-end;
+        /* Aligns title to the bottom */
+    }
+
+    /* Title Styling */
+    .category-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: black;
+        text-transform: uppercase;
+        line-height: 1;
+        margin: 0;
+    }
+
+    /* --- ARROW ICON STYLES --- */
+    /* Arrow Icon - Fixed to bottom right relative to the image area */
+    .arrow-icon-wrapper {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        background-color: black;
+        color: white;
+        border-radius: 0.5rem;
+        margin-left: auto;
+        /* Pushes icon to the right */
+        float: right;
+        /* Ensures it sits on the right */
+    }
+
+    /* Flex layout for bottom part of card (Title + Icon) */
+    .card-bottom-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .category-card:hover .arrow-icon-wrapper {
+        background-color: #333;
+        /* Slightly lighter black on hover */
+    }
+
+    .categories-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    /* Fixed the stray asterisk/slash here */
+    @@media (min-width: 640px) {
+        .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (min-width: 768px) {
+        .product-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .categories-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .product-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+</style>
+
+<div class="home-container">
+
+    <div class="hero-banner">
+        <div class="hero-content">
+            <h1 class="hero-title">Defy The Ordinary</h1>
+        </div>
+        <img src="/images/headerhome.png" alt="Promotional Shoes" class="hero-image" />
+    </div>
+
+
+
+    <section class="categories-section">
+        <div class="max-w-7xl mx-auto">
+            <div class="section-header-container">
+                <h2 class="section-title">
+                    NEW PICKS<br>ARE IN!
+                </h2>
+
+                <a href="/shop" class="shop-drops-btn">
+                    SHOP NOW!
+                </a>
+            </div>
+
+            <div class="product-grid">
+                @foreach (var shoe in FeaturedShoes)
+                {
+                    <ProductCard Id="@shoe.Id" Name="@shoe.Name" Category="@shoe.Category" Price="@shoe.Price"
+                        ImageUrl="@shoe.ImageUrl" />
+                }
+            </div>
+        </div>
+    </section>
+
+
+
+    <section class="categories-section">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="section-title-categories">CATEGORIES</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 categories-wrapper">
+
+                <a href="/shop/ballet-flats" class="category-card group">
+                    <img src="images/category-1.png" alt="Ballet Flats Sneakers" class="category-image">
+
+                    <div class="card-bottom-row">
+                        <h3 class="category-title">
+                            BALLET FLATS<br>SNEAKERS
+                        </h3>
+                        <div class="arrow-icon-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+                                stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="/shop/street-ballet" class="category-card group">
+                    <img src="images/category-2.jpg" alt="Street Ballet Sneakers" class="category-image">
+
+                    <div class="card-bottom-row">
+                        <h3 class="category-title">
+                            STREET<br>BALLET SNEAKERS
+                        </h3>
+                        <div class="arrow-icon-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+                                stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+    <Footer />
+</div>
+
+@code {
+    List<Shoe> FeaturedShoes = new List<Shoe>
+{
+
+new Shoe { Id = 1, Name = "Pirouette Flow", Price = 2100.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-2.png" },
+new Shoe { Id = 2, Name = "Pirouette Sprint", Price = 2180.00, Category = "Street Ballet Sneakers", ImageUrl =
+"/images/product-3.png" },
+new Shoe { Id = 3, Name = "Velvet Rush", Price = 1845.50, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-4.png" },
+new Shoe { Id = 4, Name = "Leap Stride", Price = 2389.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-5.png" },
+};
+
+    public class Shoe
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public double Price { get; set; }
+        public string Category { get; set; } = string.Empty;
+        public string ImageUrl { get; set; } = string.Empty;
+    }
+}

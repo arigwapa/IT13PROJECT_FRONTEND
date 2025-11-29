@@ -1,0 +1,655 @@
+@page "/admin/reports"
+@layout crmproj.Components.Layout.AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>Analytics & Reports - Admin</PageTitle>
+
+<style>
+    /* --- Import Poppins Font --- */
+    @@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    /* --- Page Wrapper --- */
+    .page-wrapper {
+        font-family: 'Poppins', sans-serif;
+        color: #1f2937;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    /* --- Layout & Typography --- */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-title h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .page-title p {
+        color: #4b5563;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    /* --- Controls --- */
+    .controls-wrapper {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .select-input {
+        background-color: white;
+        border: 1px solid #d1d5db;
+        color: #374151;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        outline: none;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .select-input:focus {
+        border-color: #B26B7E;
+        /* Main Color */
+        box-shadow: 0 0 0 2px rgba(178, 107, 126, 0.2);
+    }
+
+    .btn-export {
+        background-color: #B26B7E;
+        /* Main Color */
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background-color 0.2s;
+        font-weight: 500;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .btn-export:hover {
+        background-color: #9d5668;
+        /* Darker Main Color */
+    }
+
+    /* --- Loading Spinner --- */
+    .spinner {
+        animation: spin 1s linear infinite;
+        height: 1.25rem;
+        width: 1.25rem;
+    }
+
+    @@keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* --- KPI Cards Grid --- */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    @@media (min-width: 768px) {
+        .kpi-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    .kpi-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+        border-bottom-width: 4px;
+    }
+
+    /* Colors mapped to: Main, Skyblue, Purple, Cute Yellow */
+    .kpi-card.main-color {
+        border-bottom-color: #B26B7E;
+    }
+
+    .kpi-card.skyblue {
+        border-bottom-color: #7dd3fc;
+    }
+
+    .kpi-card.purple {
+        border-bottom-color: #c084fc;
+    }
+
+    .kpi-card.yellow {
+        border-bottom-color: #fde047;
+    }
+
+    .kpi-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        margin: 0;
+    }
+
+    .kpi-value {
+        font-size: 1.875rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0.5rem 0 0.25rem 0;
+    }
+
+    .kpi-stat {
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .stat-main {
+        color: #B26B7E;
+    }
+
+    .stat-sky {
+        color: #0ea5e9;
+    }
+
+    /* Darker sky for text readability */
+    .stat-neutral {
+        color: #9ca3af;
+        font-weight: 400;
+    }
+
+    /* --- Charts Section --- */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    @@media (min-width: 1024px) {
+        .charts-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .chart-card {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+        padding: 1.5rem;
+    }
+
+    .card-heading {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0 0 1.5rem 0;
+    }
+
+    /* Bar Chart Specifics */
+    .bar-chart-container {
+        height: 16rem;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .bar-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .bar-tooltip {
+        opacity: 0;
+        margin-bottom: 0.5rem;
+        background-color: #374151;
+        color: white;
+        font-size: 0.75rem;
+        border-radius: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        position: absolute;
+        bottom: 100%;
+        transition: opacity 0.2s, transform 0.2s;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+
+    .bar-group:hover .bar-tooltip {
+        opacity: 1;
+        transform: translateY(-0.25rem);
+    }
+
+    .bar-fill {
+        width: 100%;
+        background-color: #B26B7E;
+        /* Main Color */
+        border-top-left-radius: 0.25rem;
+        border-top-right-radius: 0.25rem;
+        transition: height 0.3s ease, background-color 0.2s;
+    }
+
+    .bar-group:hover .bar-fill {
+        background-color: #9d5668;
+    }
+
+    .bar-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 0.5rem;
+        font-weight: 600;
+    }
+
+    /* Funnel Specifics */
+    .funnel-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .funnel-item-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.875rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .progress-track {
+        width: 100%;
+        background-color: #f3f4f6;
+        border-radius: 9999px;
+        height: 1rem;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 9999px;
+    }
+
+    /* Funnel Colors */
+    .text-gray-dark {
+        color: #374151;
+        font-weight: 700;
+    }
+
+    /* Using new palette for funnel steps */
+    .text-sky {
+        color: #0ea5e9;
+        font-weight: 700;
+    }
+
+    .text-purple {
+        color: #9333ea;
+        font-weight: 700;
+    }
+
+    .text-main {
+        color: #B26B7E;
+        font-weight: 700;
+    }
+
+    .bg-gray-fill {
+        background-color: #d1d5db;
+    }
+
+    .bg-sky-fill {
+        background-color: #7dd3fc;
+    }
+
+    .bg-purple-fill {
+        background-color: #c084fc;
+    }
+
+    .bg-main-fill {
+        background-color: #B26B7E;
+    }
+
+    .insight-box {
+        margin-top: 2rem;
+        background-color: #fff1f2;
+        /* Very light main color tint */
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid #fecdd3;
+        color: #9f1239;
+        font-size: 0.875rem;
+    }
+
+    /* --- Data Table --- */
+    .table-container {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+    }
+
+    .table-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .table-header h3 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .data-table {
+        min-width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th {
+        background-color: #f9fafb;
+        padding: 0.75rem 1.5rem;
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .data-table tbody tr {
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .data-table tbody tr:hover {
+        background-color: #fff1f2;
+        /* Light hover effect matching main */
+    }
+
+    .data-table td {
+        padding: 1rem 1.5rem;
+        font-size: 0.875rem;
+    }
+
+    .col-primary {
+        font-weight: 500;
+        color: #111827;
+    }
+
+    .col-secondary {
+        color: #6b7280;
+    }
+
+    .col-success {
+        color: #B26B7E;
+        font-weight: 700;
+    }
+
+    /* Using Main Color for success numbers */
+
+    /* Badges */
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    /* Badge variations using the new palette */
+    .badge-main {
+        background-color: #fbcfe8;
+        color: #831843;
+    }
+
+    /* Pink/Rose */
+    .badge-sky {
+        background-color: #e0f2fe;
+        color: #0284c7;
+    }
+
+    /* Sky Blue */
+    .badge-yellow {
+        background-color: #fef9c3;
+        color: #854d0e;
+    }
+
+    /* Cute Yellow */
+</style>
+
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <div class="page-title">
+            <h1>Recovery Analytics</h1>
+            <p>Performance metrics for the last 30 days.</p>
+        </div>
+
+        <div class="controls-wrapper">
+            <select class="select-input">
+                <option>Last 30 Days</option>
+                <option>Last 7 Days</option>
+                <option>This Year</option>
+            </select>
+
+            <button @onclick="ExportReport" class="btn-export">
+                @if (isExporting)
+                {
+                    <svg class="spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle style="opacity: 0.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path style="opacity: 0.75" fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                    </svg>
+                    <span>Generating...</span>
+                }
+                else
+                {
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Export PDF</span>
+                }
+            </button>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card main-color">
+            <p class="kpi-label">Total Abandoned</p>
+            <h3 class="kpi-value">₱12,450</h3>
+            <span class="kpi-stat stat-main">↑ 12% vs last month</span>
+        </div>
+
+        <div class="kpi-card skyblue">
+            <p class="kpi-label">Recovered Revenue</p>
+            <h3 class="kpi-value">₱3,240</h3>
+            <span class="kpi-stat stat-sky">26% Recovery Rate</span>
+        </div>
+
+        <div class="kpi-card purple">
+            <p class="kpi-label">Emails Sent</p>
+            <h3 class="kpi-value">1,204</h3>
+            <span class="kpi-stat stat-neutral">45% Open Rate</span>
+        </div>
+
+        <div class="kpi-card yellow">
+            <p class="kpi-label">Best Discount</p>
+            <h3 class="kpi-value">"SAVE10"</h3>
+            <span class="kpi-stat stat-neutral">Used 142 times</span>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+
+        <div class="chart-card">
+            <h3 class="card-heading">Recovered Revenue (Last 7 Days)</h3>
+
+            <div class="bar-chart-container">
+                @foreach (var day in DailyStats)
+                {
+                    <div class="bar-group">
+                        <div class="bar-tooltip">
+                            ₱@day.Amount
+                        </div>
+                        <div class="bar-fill" style="height: @(day.Percentage)%"></div>
+                        <div class="bar-label">@day.DayName</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3 class="card-heading">Email Performance Funnel</h3>
+
+            <div class="funnel-list">
+                <div>
+                    <div class="funnel-item-header">
+                        <span class="text-gray-dark">Emails Sent</span>
+                        <span class="text-gray-dark">1,204</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill bg-gray-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="funnel-item-header">
+                        <span class="text-gray-dark">Opened</span>
+                        <span class="text-sky">542 (45%)</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill bg-sky-fill" style="width: 45%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="funnel-item-header">
+                        <span class="text-gray-dark">Clicked Link</span>
+                        <span class="text-purple">301 (25%)</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill bg-purple-fill" style="width: 25%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="funnel-item-header">
+                        <span class="text-gray-dark">Recovered (Purchased)</span>
+                        <span class="text-main">142 (12%)</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill bg-main-fill" style="width: 12%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insight-box">
+                <p><strong>Insight:</strong> Your "Clicked" to "Purchased" conversion is high. Consider sending more
+                    emails to increase the top of the funnel.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h3>Most Abandoned Products</h3>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Times Abandoned</th>
+                    <th>Times Recovered</th>
+                    <th>Success Rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var prod in TopProducts)
+                {
+                    <tr>
+                        <td class="col-primary">@prod.Name</td>
+                        <td class="col-secondary">@prod.AbandonedCount</td>
+                        <td class="col-success">@prod.RecoveredCount</td>
+                        <td>
+                            <span class="badge @GetRateColor(prod)">
+                                @prod.Rate%
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@code {
+    // 1. CHART DATA MODELS
+    public class BarData
+    {
+        public string DayName { get; set; } = "";
+        public int Amount { get; set; }
+        public int Percentage { get; set; }
+    }
+
+    public class ProductStat
+    {
+        public string Name { get; set; } = "";
+        public int AbandonedCount { get; set; }
+        public int RecoveredCount { get; set; }
+        public int Rate => (int)((double)RecoveredCount / AbandonedCount * 100);
+    }
+
+    // 2. MOCK DATA
+    private List<BarData> DailyStats = new List<BarData>
+{
+new BarData { DayName="Mon", Amount=150, Percentage=30 },
+new BarData { DayName="Tue", Amount=320, Percentage=65 },
+new BarData { DayName="Wed", Amount=210, Percentage=45 },
+new BarData { DayName="Thu", Amount=450, Percentage=90 },
+new BarData { DayName="Fri", Amount=380, Percentage=75 },
+new BarData { DayName="Sat", Amount=500, Percentage=100 },
+new BarData { DayName="Sun", Amount=290, Percentage=55 },
+};
+
+    private List<ProductStat> TopProducts = new List<ProductStat>
+{
+new ProductStat { Name="Nike Air Max", AbandonedCount=45, RecoveredCount=12 },
+new ProductStat { Name="Adidas Ultraboost", AbandonedCount=30, RecoveredCount=15 },
+new ProductStat { Name="Vans Old Skool", AbandonedCount=20, RecoveredCount=2 },
+new ProductStat { Name="Puma Smash V2", AbandonedCount=18, RecoveredCount=10 },
+};
+
+    // 3. EXPORT LOGIC
+    private bool isExporting = false;
+
+    private async Task ExportReport()
+    {
+        isExporting = true;
+        await Task.Delay(2000); // Simulate download delay
+        isExporting = false;
+    }
+
+    // Updated to return the new CSS classes defined in the <style> block
+    private string GetRateColor(ProductStat p)
+    {
+        if (p.Rate > 40) return "badge-main"; // High Success -> Main Color
+        if (p.Rate > 20) return "badge-sky"; // Medium Success -> Sky Blue
+        return "badge-yellow"; // Low Success -> Cute Yellow
+    }
+}

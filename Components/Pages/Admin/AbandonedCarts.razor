@@ -1,0 +1,608 @@
+@page "/admin/abandoned"
+@layout crmproj.Components.Layout.AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>Abandoned Cart Manager - Admin</PageTitle>
+
+<style>
+    /* Global Layout */
+    .page-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        font-family: 'Inter', sans-serif;
+        color: #1f2937;
+    }
+
+    /* Header */
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .main-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        color: #111827;
+    }
+
+    /* Filter Bar (Original Filter preserved in visual style but updated layout) */
+    .filter-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-left {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .filter-right {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-filter-control {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-filter-control:hover {
+        background-color: #f9fafb;
+    }
+
+    .badge-count {
+        background: #fee2e2;
+        color: #ef4444;
+        font-size: 0.75rem;
+        padding: 0.1rem 0.4rem;
+        border-radius: 9999px;
+        font-weight: 600;
+    }
+
+    /* Custom Filter Tabs (Preserved Functionality) */
+    .filter-tabs {
+        background-color: white;
+        padding: 0.25rem;
+        border-radius: 0.5rem;
+        border: 1px solid #e5e7eb;
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .tab-btn {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 0.375rem;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: transparent;
+        color: #6b7280;
+    }
+
+    .tab-btn.active-all {
+        background: #f3f4f6;
+        color: #111827;
+    }
+
+    .tab-btn.active-pending {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .tab-btn.active-sent {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    /* Changed to blue to match "Reminder Sent" badge */
+    .tab-btn.active-recovered {
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    /* Table Card */
+    .table-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .card-top {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0;
+    }
+
+    .badge-new {
+        background: #f3f4f6;
+        color: #4b5563;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 9999px;
+        font-weight: 500;
+        margin-left: 0.75rem;
+    }
+
+    .search-wrap {
+        position: relative;
+    }
+
+    .search-wrap input {
+        padding: 0.5rem 1rem 0.5rem 2.25rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        width: 250px;
+        font-size: 0.875rem;
+        outline: none;
+    }
+
+    .search-wrap svg {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* Table */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th {
+        text-align: left;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6b7280;
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .data-table td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.875rem;
+        color: #4b5563;
+    }
+
+    .data-table tr:hover {
+        background-color: #f9fafb;
+        cursor: pointer;
+    }
+
+    /* Column Specifics */
+    .col-check {
+        width: 40px;
+    }
+
+    .checkbox {
+        width: 1.125rem;
+        height: 1.125rem;
+        border-radius: 0.25rem;
+        border: 1px solid #d1d5db;
+        cursor: pointer;
+    }
+
+    .user-block {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-name {
+        font-weight: 500;
+        color: #111827;
+    }
+
+    .user-sub {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+
+    /* Status Pills (Matching Screenshot) */
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .status-pending {
+        background: #FFF7ED;
+        color: #C2410C;
+    }
+
+    /* Orange */
+    .dot-pending {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #F97316;
+    }
+
+    .status-not-recovered {
+        background: #FEF2F2;
+        color: #B91C1C;
+    }
+
+    /* Red */
+    .dot-not-recovered {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #EF4444;
+    }
+
+    .status-reminder-sent {
+        background: #EFF6FF;
+        color: #1D4ED8;
+    }
+
+    /* Blue */
+    .dot-reminder-sent {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #3B82F6;
+    }
+
+    .status-recovered {
+        background: #ECFDF5;
+        color: #027A48;
+    }
+
+    /* Green */
+    .dot-recovered {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #12B76A;
+    }
+
+    .text-val {
+        font-family: monospace;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .btn-view {
+        color: #db2777;
+        background: none;
+        border: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .btn-view:hover {
+        text-decoration: underline;
+        color: #be185d;
+    }
+
+    /* Footer */
+    .card-footer {
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-page {
+        background: white;
+        border: 1px solid #e5e7eb;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        color: #374151;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+    }
+
+    .page-item {
+        width: 2rem;
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+        cursor: pointer;
+    }
+
+    .page-item.active {
+        background: #f9fafb;
+        color: #111827;
+        font-weight: 600;
+    }
+
+    /* Modal (Preserved logic) */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-box {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        width: 100%;
+        max-width: 32rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-send {
+        background-color: #2563eb;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+    }
+</style>
+
+<div class="page-wrapper">
+
+    <div class="header-section">
+        <h1 class="main-title">Customer Activities <span class="badge-new">New Data</span></h1>
+
+        <div class="search-wrap">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input type="text" placeholder="Search" />
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-tabs">
+            <button @onclick='() => activeFilter = "All"'
+                class="tab-btn @(activeFilter == "All" ? "active-all" : "")">All</button>
+            <button @onclick='() => activeFilter = "Pending"'
+                class="tab-btn @(activeFilter == "Pending" ? "active-pending" : "")">Needs Action</button>
+            <button @onclick='() => activeFilter = "Sent"'
+                class="tab-btn @(activeFilter == "Sent" ? "active-sent" : "")">Reminder Sent</button>
+            <button @onclick='() => activeFilter = "Recovered"'
+                class="tab-btn @(activeFilter == "Recovered" ? "active-recovered" : "")">Recovered</button>
+        </div>
+
+        <div class="filter-right">
+            <button class="btn-filter-control">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                Import/Export
+            </button>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="col-check"><input type="checkbox" class="checkbox" /></th>
+                    <th>Cart ID <svg style="width:10px; display:inline;" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg></th>
+                    <th>Customer Name / ID</th>
+                    <th>Status</th>
+                    <th>Abandoned Items</th>
+                    <th>Cart Value</th>
+                    <th>Last Activity</th>
+                    <th>Reminder Sent</th>
+                    <th>Voucher</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cart in FilteredCarts)
+                {
+                    <tr @onclick="() => OpenActionModal(cart)">
+                        <td class="col-check"><input type="checkbox" class="checkbox" /></td>
+                        <td>#30@(66 - CartList.IndexOf(cart))</td>
+                        <td>
+                            <div class="user-block">
+                                <span class="user-name">@cart.CustomerName</span>
+                                <span class="user-sub">#9866</span>
+                            </div>
+                        </td>
+                        <td>
+                            @if (cart.Status == "Pending")
+                            {
+                                <span class="status-pill status-pending"><span class="dot-pending"></span> Pending
+                                    Reminder</span>
+                            }
+                            else if (cart.Status == "NotRecovered")
+                            {
+                                <span class="status-pill status-not-recovered"><span class="dot-not-recovered"></span> Not
+                                    Recovered</span>
+                            }
+                            else if (cart.Status == "Sent")
+                            {
+                                <span class="status-pill status-reminder-sent"><span class="dot-reminder-sent"></span> Reminder
+                                    Sent</span>
+                            }
+                            else if (cart.Status == "Recovered")
+                            {
+                                <span class="status-pill status-recovered"><span class="dot-recovered"></span> Recovered</span>
+                            }
+                        </td>
+                        <td>@cart.ItemCount</td>
+                        <td class="text-val">₱ @cart.Value.ToString("N2")</td>
+                        <td>@cart.AbandonedDate.ToString("MMM d, yyyy")</td>
+                        <td>
+                            @(cart.Status == "Sent" || cart.Status == "Recovered" ? cart.AbandonedDate.ToString("MMM d, yyyy") : "-")
+                        </td>
+                        <td>V10%</td>
+                        <td>
+                            <button class="btn-view" @onclick:stopPropagation @onclick="() => OpenActionModal(cart)">View
+                                Details</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="card-footer">
+            <button class="btn-page">Previous</button>
+            <div class="pagination">
+                <span class="page-item active">1</span>
+                <span class="page-item">2</span>
+                <span class="page-item">3</span>
+                <span class="page-item">...</span>
+                <span class="page-item">8</span>
+                <span class="page-item">9</span>
+                <span class="page-item">10</span>
+            </div>
+            <button class="btn-page">Next →</button>
+        </div>
+    </div>
+</div>
+
+@if (selectedCart != null)
+{
+    <div class="modal-backdrop" @onclick="() => selectedCart = null">
+        <div class="modal-box" @onclick:stopPropagation>
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+                <h3 style="font-size:1.25rem; font-weight:700; margin:0;">Send Recovery Email</h3>
+                <button @onclick="() => selectedCart = null"
+                    style="background:none; border:none; cursor:pointer;">✕</button>
+            </div>
+            <p style="margin-bottom:1rem; color:#4b5563; font-size:0.875rem;">
+                Send recovery for <strong>@selectedCart.CustomerName</strong>'s cart (Value: ₱@selectedCart.Value).
+            </p>
+            <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+                <button @onclick="() => selectedCart = null"
+                    style="background:white; border:1px solid #d1d5db; padding:0.5rem 1rem; border-radius:0.25rem;">Cancel</button>
+                <button @onclick="SendEmail" class="btn-send">Send Email</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // 1. DATA MODEL
+    public class AbandonedEntry
+    {
+        public int Id { get; set; }
+        public string CustomerName { get; set; } = "";
+        public DateTime AbandonedDate { get; set; }
+        public double Value { get; set; }
+        public int ItemCount { get; set; }
+        public string Status { get; set; } = "Pending"; // Pending, NotRecovered, Sent, Recovered
+    }
+
+    // 2. STATE
+    private List<AbandonedEntry> CartList = new List<AbandonedEntry>();
+    private string activeFilter = "All";
+    private AbandonedEntry? selectedCart;
+
+    // 3. COMPUTED LIST
+    private IEnumerable<AbandonedEntry> FilteredCarts =>
+    activeFilter == "All"
+            ? CartList
+    : CartList.Where(c =>
+    (activeFilter == "Pending" && (c.Status == "Pending" || c.Status == "NotRecovered")) ||
+    c.Status == activeFilter
+    );
+
+    protected override void OnInitialized()
+    {
+        // MOCK DATA matching screenshot
+        CartList = new List<AbandonedEntry>
+{
+new AbandonedEntry { Id=1, CustomerName="Olivia Rhye", AbandonedDate=new DateTime(2025, 1, 6), Value=22034.00,
+ItemCount=12, Status="Pending" },
+new AbandonedEntry { Id=2, CustomerName="Phoenix Baker", AbandonedDate=new DateTime(2025, 1, 6), Value=22034.00,
+ItemCount=15, Status="NotRecovered" },
+new AbandonedEntry { Id=3, CustomerName="Lana Steiner", AbandonedDate=new DateTime(2025, 1, 6), Value=22034.00,
+ItemCount=35, Status="Pending" },
+new AbandonedEntry { Id=4, CustomerName="Demi Wilkinson", AbandonedDate=new DateTime(2025, 1, 5), Value=22034.00,
+ItemCount=2, Status="Sent" },
+new AbandonedEntry { Id=5, CustomerName="Candice Wu", AbandonedDate=new DateTime(2025, 1, 5), Value=22034.00,
+ItemCount=6, Status="Recovered" },
+new AbandonedEntry { Id=6, CustomerName="Natali Craig", AbandonedDate=new DateTime(2025, 1, 5), Value=22034.00,
+ItemCount=8, Status="Recovered" },
+new AbandonedEntry { Id=7, CustomerName="Drew Cano", AbandonedDate=new DateTime(2025, 1, 4), Value=22034.00,
+ItemCount=18, Status="NotRecovered" },
+new AbandonedEntry { Id=8, CustomerName="Orlando Diggs", AbandonedDate=new DateTime(2025, 1, 3), Value=22034.00,
+ItemCount=12, Status="NotRecovered" },
+new AbandonedEntry { Id=9, CustomerName="Andi Lanse", AbandonedDate=new DateTime(2025, 1, 3), Value=22034.00,
+ItemCount=13, Status="NotRecovered" },
+new AbandonedEntry { Id=10, CustomerName="Kate Morrison", AbandonedDate=new DateTime(2025, 1, 3), Value=22034.00,
+ItemCount=15, Status="Sent" },
+};
+    }
+
+    private void OpenActionModal(AbandonedEntry cart)
+    {
+        selectedCart = cart;
+    }
+
+    private void SendEmail()
+    {
+        if (selectedCart != null)
+        {
+            selectedCart.Status = "Sent";
+            selectedCart = null;
+        }
+    }
+}

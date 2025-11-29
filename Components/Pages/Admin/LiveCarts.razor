@@ -1,0 +1,605 @@
+@page "/admin/live-carts"
+@layout crmproj.Components.Layout.AdminLayout
+@using crmproj.Models
+@rendermode InteractiveServer
+
+<PageTitle>Cart Monitoring - Admin</PageTitle>
+
+<style>
+    /* Global Layout */
+    .page-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        font-family: 'Inter', sans-serif;
+        color: #1f2937;
+    }
+
+    /* Header */
+    .main-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        color: #111827;
+    }
+
+    /* Stats Grid (Preserved) */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    @@media (min-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border-top: 4px solid;
+    }
+
+    .border-blue {
+        border-top-color: #3b82f6;
+    }
+
+    .border-yellow {
+        border-top-color: #eab308;
+    }
+
+    .border-green {
+        border-top-color: #22c55e;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+    }
+
+    .stat-val {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-filter {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-filter:hover {
+        background-color: #f9fafb;
+    }
+
+    .badge-num {
+        background: #fee2e2;
+        color: #ef4444;
+        font-size: 0.75rem;
+        padding: 0.1rem 0.4rem;
+        border-radius: 9999px;
+        font-weight: 600;
+    }
+
+    .text-results {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-left: 0.5rem;
+    }
+
+    /* Table Card */
+    .table-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .card-top {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title-area {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .card-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0;
+    }
+
+    .badge-new {
+        background: #f3f4f6;
+        color: #4b5563;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 9999px;
+        font-weight: 500;
+    }
+
+    .search-wrap {
+        position: relative;
+    }
+
+    .search-wrap input {
+        padding: 0.5rem 1rem 0.5rem 2.25rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        width: 250px;
+        font-size: 0.875rem;
+        outline: none;
+    }
+
+    .search-wrap svg {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* Table */
+    .monitor-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .monitor-table th {
+        text-align: left;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6b7280;
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .monitor-table td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.875rem;
+        color: #4b5563;
+    }
+
+    .monitor-table tr:hover {
+        background-color: #f9fafb;
+        cursor: pointer;
+    }
+
+    .col-check {
+        width: 40px;
+    }
+
+    .checkbox {
+        width: 1.125rem;
+        height: 1.125rem;
+        border-radius: 0.25rem;
+        border: 1px solid #d1d5db;
+        cursor: pointer;
+    }
+
+    .user-block {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-name {
+        font-weight: 500;
+        color: #111827;
+    }
+
+    .user-sub {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+
+    /* Status Pills */
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .status-active {
+        background: #ecfdf5;
+        color: #027a48;
+    }
+
+    .dot-active {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #12b76a;
+    }
+
+    .status-abandoned {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .dot-abandoned {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ef4444;
+    }
+
+    .status-idle {
+        background: #fffbeb;
+        color: #b45309;
+    }
+
+    .dot-idle {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #f59e0b;
+    }
+
+    .text-val {
+        font-family: monospace;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .btn-details {
+        color: #db2777;
+        background: none;
+        border: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .btn-details:hover {
+        text-decoration: underline;
+        color: #be185d;
+    }
+
+    /* Footer */
+    .card-footer {
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-page {
+        background: white;
+        border: 1px solid #e5e7eb;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        color: #374151;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+    }
+
+    .page-item {
+        width: 2rem;
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+        cursor: pointer;
+    }
+
+    .page-item.active {
+        background: #f9fafb;
+        color: #111827;
+        font-weight: 600;
+    }
+
+    /* Modal (Preserved from previous logic) */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-box {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        width: 100%;
+        max-width: 28rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<div class="page-wrapper">
+
+    <div class="main-header">
+        <h1>Cart Monitoring</h1>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card border-blue">
+            <p class="stat-label">Active Shoppers</p>
+            <p class="stat-val">@Sessions.Count(s => s.Status == "Active")</p>
+        </div>
+        <div class="stat-card border-yellow">
+            <p class="stat-label">At Risk (Idle)</p>
+            <p class="stat-val">@Sessions.Count(s => s.Status == "Idle")</p>
+        </div>
+        <div class="stat-card border-green">
+            <p class="stat-label">Potential Revenue</p>
+            <p class="stat-val">$@Sessions.Sum(s => s.CartValue).ToString("N0")</p>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-group">
+            <button class="btn-filter">4 Selected</button>
+            <button class="btn-filter">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+                    </path>
+                </svg>
+                Filter <span class="badge-num">4</span>
+            </button>
+            <button class="btn-filter">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
+                    </path>
+                </svg>
+                Filters
+            </button>
+            <span class="text-results">120 Results</span>
+        </div>
+        <div class="filter-group">
+            <button class="btn-filter">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                Import/Export
+            </button>
+            <button class="btn-filter" style="padding: 0.5rem;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z">
+                    </path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="card-top">
+            <div class="card-title-area">
+                <h2 class="card-title">Customer Activities</h2>
+                <span class="badge-new">New Data</span>
+            </div>
+            <div class="search-wrap">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" placeholder="Search" />
+            </div>
+        </div>
+
+        <table class="monitor-table">
+            <thead>
+                <tr>
+                    <th class="col-check"><input type="checkbox" class="checkbox" /></th>
+                    <th>Cart ID <svg style="width:10px; display:inline;" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg></th>
+                    <th>Customer Name / ID</th>
+                    <th>Status</th>
+                    <th>Abandoned Items</th>
+                    <th>Cart Value</th>
+                    <th>Last Activity</th>
+                    <th>Time Since<br /><span style="font-weight:400;">Last Activity</span></th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var session in Sessions)
+                {
+                    <tr @onclick="() => InspectCart(session)">
+                        <td class="col-check"><input type="checkbox" class="checkbox" /></td>
+                        <td>#30@(66 - Sessions.IndexOf(session))</td>
+                        <td>
+                            <div class="user-block">
+                                <span class="user-name">@session.CustomerName</span>
+                                <span class="user-sub">#9866</span>
+                            </div>
+                        </td>
+                        <td>
+                            @if (session.Status == "Active")
+                            {
+                                <span class="status-pill status-active"><span class="dot-active"></span> Active</span>
+                            }
+                            else if (session.Status == "Idle")
+                            {
+                                <span class="status-pill status-idle"><span class="dot-idle"></span> Idle</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill status-abandoned"><span class="dot-abandoned"></span> Abandoned</span>
+                            }
+                        </td>
+                        <td>@session.ItemCount</td>
+                        <td class="text-val">₱ @session.CartValue.ToString("N2")</td>
+                        <td>@session.LastActive.ToString("MMM d, yyyy")</td>
+                        <td>@GetTimeAgo(session.LastActive)</td>
+                        <td>
+                            <button class="btn-details">View Details</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="card-footer">
+            <button class="btn-page">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Previous
+            </button>
+            <div class="pagination">
+                <span class="page-item active">1</span>
+                <span class="page-item">2</span>
+                <span class="page-item">3</span>
+                <span class="page-item">...</span>
+                <span class="page-item">8</span>
+                <span class="page-item">9</span>
+                <span class="page-item">10</span>
+            </div>
+            <button class="btn-page">
+                Next
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3">
+                    </path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (selectedSession != null)
+{
+    <div class="modal-backdrop" @onclick="() => selectedSession = null">
+        <div class="modal-box" @onclick:stopPropagation>
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+                <h2 style="font-size:1.25rem; font-weight:700; margin:0;">Cart Inspector</h2>
+                <button @onclick="() => selectedSession = null"
+                    style="background:none; border:none; cursor:pointer; color:#9ca3af;">✖</button>
+            </div>
+            <div style="background:#f9fafb; padding:1rem; border-radius:0.5rem; margin-bottom:1rem;">
+                <p style="margin:0.25rem 0;"><strong>User:</strong> @selectedSession.CustomerName</p>
+                <p style="margin:0.25rem 0;"><strong>Total:</strong> $@selectedSession.CartValue</p>
+            </div>
+            <h4 style="font-size:0.875rem; color:#6b7280; text-transform:uppercase; margin-bottom:0.5rem;">Items:</h4>
+            <ul style="list-style:none; padding:0; margin:0;">
+                @foreach (var item in selectedSession.CartItems)
+                {
+                    <li
+                        style="display:flex; align-items:center; border:1px solid #e5e7eb; padding:0.5rem; border-radius:0.25rem; margin-bottom:0.5rem;">
+                        <div style="width:2rem; height:2rem; background:#e5e7eb; margin-right:0.75rem;"></div>
+                        <span style="font-size:0.875rem;">@item</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@code {
+    private List<CartSession> Sessions = new List<CartSession>();
+    private CartSession? selectedSession;
+
+    protected override void OnInitialized()
+    {
+        // Mock Data based on Screenshot names
+        Sessions = new List<CartSession>
+{
+new CartSession { CustomerName = "Olivia Rhye", Status = "Active", ItemCount = 12, CartValue = 22034.00, LastActive =
+DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item A"} },
+new CartSession { CustomerName = "Phoenix Baker", Status = "Abandoned", ItemCount = 15, CartValue = 22034.00, LastActive
+= DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item B"} },
+new CartSession { CustomerName = "Lana Steiner", Status = "Active", ItemCount = 35, CartValue = 22034.00, LastActive =
+DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item C"} },
+new CartSession { CustomerName = "Demi Wilkinson", Status = "Abandoned", ItemCount = 2, CartValue = 22034.00, LastActive
+= DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item D"} },
+new CartSession { CustomerName = "Candice Wu", Status = "Active", ItemCount = 6, CartValue = 22034.00, LastActive =
+DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item E"} },
+new CartSession { CustomerName = "Natali Craig", Status = "Active", ItemCount = 8, CartValue = 22034.00, LastActive =
+DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item F"} },
+new CartSession { CustomerName = "Drew Cano", Status = "Abandoned", ItemCount = 18, CartValue = 22034.00, LastActive =
+DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item G"} },
+new CartSession { CustomerName = "Orlando Diggs", Status = "Abandoned", ItemCount = 12, CartValue = 22034.00, LastActive
+= DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item H"} },
+new CartSession { CustomerName = "Andi Lane", Status = "Abandoned", ItemCount = 13, CartValue = 22034.00, LastActive =
+DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item I"} },
+new CartSession { CustomerName = "Kate Morrison", Status = "Active", ItemCount = 15, CartValue = 22034.00, LastActive =
+DateTime.Now.AddHours(-2).AddMinutes(-15), CartItems = new List<string>{"Item J"} },
+};
+    }
+
+    private void InspectCart(CartSession session)
+    {
+        selectedSession = session;
+    }
+
+    private string GetTimeAgo(DateTime date)
+    {
+        var span = DateTime.Now - date;
+        if (span.Hours > 0) return $"{span.Hours}h {span.Minutes}m";
+        return $"{span.Minutes}m";
+    }
+}

@@ -1,0 +1,472 @@
+@page "/admin/automation"
+@layout crmproj.Components.Layout.AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>Automation Rules - Admin</PageTitle>
+
+<style>
+    /* --- Page Layout --- */
+    .page-wrapper { display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #1f2937; }
+    /* --- Header --- */
+    .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .page-title { font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0; }
+    .search-box { position: relative; }
+    .search-box input { padding: 0.6rem 1rem 0.6rem 2.5rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; width: 300px; background: white; outline: none; }
+    .search-box svg { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: #9ca3af; width: 1.25rem; height: 1.25rem; }
+    /* --- Main Grid --- */
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @@media (min-width: 1024px) { .main-grid { grid-template-columns: 2fr 1fr; } }
+    /* --- Cards --- */
+    .content-card { background: white; border-radius: 0.75rem; border: 1px solid #e5e7eb; padding: 1.5rem; height: fit-content; }
+    .card-title { font-size: 1rem; font-weight: 600; color: #374151; margin-bottom: 1.5rem; }
+    /* --- Common Inputs --- */
+    .section-label { font-size: 1rem; color: #4b5563; margin-bottom: 0.75rem; font-weight: 500; }
+    .input-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .form-control { border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; color: #1f2937; outline: none; background-color: white; transition: border-color 0.2s; }
+    .form-control:focus { border-color: #db2777; }
+    .text-static { font-size: 0.875rem; color: #4b5563; }
+    /* --- Sequence Timeline --- */
+    .sequence-container { position: relative; padding-left: 1rem; }
+    .sequence-line { position: absolute; left: 1.9rem; top: 1rem; bottom: 2rem; width: 2px; background-color: #e5e7eb; z-index: 0; }
+    .sequence-step { display: flex; gap: 1rem; position: relative; z-index: 1; margin-bottom: 1.5rem; }
+    .step-number { width: 2rem; height: 2rem; background-color: #db2777; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 600; flex-shrink: 0; margin-top: 0.5rem; }
+    .step-card { flex: 1; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .step-header { display: flex; justify-content: space-between; align-items: center; }
+    .step-title { font-size: 0.875rem; color: #374151; font-weight: 500; }
+    .btn-edit { color: #db2777; font-size: 0.875rem; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.25rem; }
+    .btn-edit:hover { text-decoration: underline; }
+    /* --- Voucher Library --- */
+    .btn-create { width: 100%; background-color: #be185d; color: white; padding: 0.75rem; border-radius: 0.5rem; border: none; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .btn-create:hover { background-color: #9d174d; }
+    .voucher-card { border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: flex-start; background-color: white; }
+    .voucher-info h4 { margin: 0; font-size: 0.875rem; color: #111827; font-weight: 600; }
+    .voucher-desc { font-size: 0.875rem; color: #6b7280; margin-top: 0.25rem; }
+    /* Toggle Switch */
+    .toggle-switch { position: relative; width: 44px; height: 24px; }
+    .toggle-input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #e5e7eb; transition: .4s; border-radius: 34px; }
+    .toggle-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+    .toggle-input:checked+.toggle-slider { background-color: #10b981; }
+    .toggle-input:checked+.toggle-slider:before { transform: translateX(20px); }
+    /* --- Modals Common --- */
+    .modal-overlay { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 100; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 1rem; }
+    .modal-card { background: white; border-radius: 0.75rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden; width: 100%; }
+    .modal-md { max-width: 450px; }
+    .modal-lg { max-width: 800px; } /* Increased size for email editor */
+    .modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-size: 1.125rem; font-weight: 600; color: #111827; margin: 0; }
+    .modal-subtitle { font-size: 0.875rem; color: #6b7280; margin: 0.25rem 0 0 0; }
+    .btn-close { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 1.5rem; line-height: 1; }
+    .modal-body { padding: 1.5rem; max-height: 70vh; overflow-y: auto; } /* Added scrolling for tall content */
+    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #f3f4f6; display: flex; justify-content: space-between; gap: 1rem; }
+    /* --- Edit Email Modal Specifics --- */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-size: 0.875rem; color: #374151; margin-bottom: 0.5rem; font-weight: 500; }
+    .form-input-full { width: 100%; }
+    .form-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem; }
+    /* Image Insert Section */
+    .image-insert-box { background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.25rem; }
+    .image-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .image-header-title { display: flex; align-items: center; gap: 0.5rem; color: #166534; font-weight: 500; font-size: 0.875rem; }
+    .btn-hide-images { background-color: #74a877; color: white; border: none; border-radius: 0.375rem; padding: 0.25rem 0.75rem; font-size: 0.75rem; cursor: pointer; }
+    .image-placeholders { display: flex; gap: 1rem; }
+    .image-placeholder { width: 100px; height: 100px; background-color: #f3f4f6; border: 2px dashed #d1d5db; border-radius: 0.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6b7280; font-size: 0.75rem; gap: 5px; }
+    .btn-add-photo { background-color: #86efac; color: #14532d; font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.5rem; border-radius: 0.25rem; border: none; cursor: pointer; }
+    /* Tip Box */
+    .tip-box { background-color: #eff6ff; border: 1px solid #dbeafe; border-radius: 0.375rem; padding: 0.75rem; font-size: 0.8rem; color: #1e40af; display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1.25rem; }
+    /* Body Textarea */
+    .body-textarea { width: 100%; min-height: 150px; border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.75rem; font-family: monospace; font-size: 0.875rem; color: #374151; outline: none; resize: vertical; }
+    /* Preview Section */
+    .preview-section { border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 1rem; background-color: #f9fafb; margin-top: 1.5rem; }
+    .preview-label { font-size: 0.875rem; color: #374151; margin-bottom: 0.5rem; font-weight: 600; display:flex; justify-content:space-between; }
+    .preview-badge { background: #e0e7ff; color: #4338ca; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px;}
+    .preview-content { font-size: 0.875rem; color: #4b5563; white-space: pre-wrap; background: white; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 0.375rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05);}
+    .preview-subject { font-weight: 700; color: #111827; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem; margin-bottom: 0.5rem; font-size: 1rem;}
+    /* Footer Buttons */
+    .btn-modal-cancel { flex: 1; background: white; border: 1px solid #d1d5db; color: #374151; padding: 0.625rem; border-radius: 0.375rem; font-weight: 500; cursor: pointer; }
+    .btn-modal-save { flex: 1; background: #be185d; color: white; border: none; padding: 0.625rem; border-radius: 0.375rem; font-weight: 500; cursor: pointer; }
+    .btn-modal-save:hover { background-color: #9d174d; }
+    /* Create Voucher Specifics */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; background-color: #f9fafb; padding: 1rem; border-radius: 0.5rem; }
+    .toggle-label-group h5 { margin: 0; font-size: 0.875rem; font-weight: 500; color: #111827; }
+    .toggle-label-group p { margin: 0; font-size: 0.75rem; color: #6b7280; }
+    .input-suffix-wrapper { position: relative; }
+    .input-suffix { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 0.875rem; }
+</style>
+
+<div class="page-wrapper">
+    <div class="header-section">
+        <h1 class="page-title">Automation Settings</h1>
+        <div class="search-box">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input type="text" placeholder="Search" />
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="content-card">
+            <h2 class="card-title">Recovery Sequence Rules</h2>
+            <div class="section-label">Triggers</div>
+            <div class="input-row">
+                <span class="text-static">Start Sequence After:</span>
+                <input type="number" value="30" class="form-control" style="width: 70px;" />
+                <select class="form-control">
+                    <option>Minutes</option>
+                    <option>Hours</option>
+                </select>
+                <span class="text-static">of inactivity</span>
+            </div>
+            <div class="section-label">Conditions</div>
+            <div class="input-row">
+                <span class="text-static">Condition:</span>
+                <select class="form-control" style="width: 140px;">
+                    <option>Cart Value</option>
+                </select>
+                <select class="form-control" style="width: 140px;">
+                    <option>Greater Than</option>
+                </select>
+                <input type="text" value="₱ 2,000" class="form-control" style="width: 120px;" />
+            </div>
+            <div class="section-label">The Sequence</div>
+            <div class="sequence-container">
+                <div class="sequence-line"></div>
+                @foreach (var step in SequenceSteps)
+                {
+                    <div class="sequence-step">
+                        <div class="step-number">@step.StepNumber</div>
+                        <div class="step-card">
+                            <div class="step-header">
+                                <span class="step-title">@step.Title</span>
+                                @if (step.IsEditable)
+                                {
+                                    <button class="btn-edit" @onclick="() => OpenEditEmailModal(step)">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                        </svg>
+                                        Edit
+                                    </button>
+                                }
+                            </div>
+                            @if (!step.IsEditable)
+                            {
+                                <div class="attach-voucher-row">
+                                    <span class="text-static">Attach Voucher:</span>
+                                    <select class="form-control voucher-select">
+                                        @foreach (var v in Vouchers.Where(x => x.IsActive))
+                                        {
+                                            <option value="@v.Code">@v.Code - @v.Description</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h2 class="card-title">Voucher Library</h2>
+            <button class="btn-create" @onclick="OpenCreateVoucherModal">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Create New Voucher
+            </button>
+            @foreach (var voucher in Vouchers)
+            {
+                <div class="voucher-card">
+                    <div class="voucher-info">
+                        <h4>@voucher.Code</h4>
+                        <div class="voucher-desc">@voucher.Description</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-input" checked="@voucher.IsActive" @onchange="() => ToggleVoucher(voucher)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (showCreateVoucherModal)
+{
+    <div class="modal-overlay">
+        <div class="modal-card modal-md">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Voucher</h3>
+                <button class="btn-close" @onclick="() => showCreateVoucherModal = false">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Voucher Code</label>
+                    <input type="text" class="form-control form-input-full" @bind="newVoucherCode" placeholder="E.G., SUMMER25" />
+                    <p class="form-hint">Will be converted to uppercase</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Discount Type</label>
+                    <select class="form-control form-input-full" @bind="newDiscountType">
+                        <option value="Percentage">Percentage</option>
+                        <option value="Fixed">Fixed Amount</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">@(newDiscountType == "Percentage" ? "Percentage" : "Amount")</label>
+                    <div class="input-suffix-wrapper">
+                        <input type="number" class="form-control form-input-full" @bind="newDiscountValue" />
+                        <span class="input-suffix">@(newDiscountType == "Percentage" ? "%" : "")</span>
+                    </div>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-label-group">
+                        <h5>Enable Immediately</h5>
+                        <p>Voucher will be active right away</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-input" @bind="newIsActive">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" @onclick="() => showCreateVoucherModal = false">Cancel</button>
+                <button class="btn-modal-save" @onclick="SaveNewVoucher">Create Voucher</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showEditEmailModal)
+{
+    <div class="modal-overlay">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title">Edit Email Content</h3>
+                    <p class="modal-subtitle">Customize the message sent to your customers</p>
+                </div>
+                <button class="btn-close" @onclick="() => showEditEmailModal = false">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Email Internal Title</label>
+                    <input type="text" class="form-control form-input-full" @bind="tempTitle" />
+                    <p class="form-hint">Only visible to admins in the sequence settings.</p>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #f3f4f6; margin: 1.5rem 0;" />
+
+                <div class="input-row" style="margin-bottom: 0.5rem; gap: 1rem;">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label class="form-label">Subject Line</label>
+                        <input type="text" class="form-control form-input-full" @bind="tempSubject" @bind:event="oninput" placeholder="e.g., We saved your cart!" />
+                    </div>
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label class="form-label">Preview Text</label>
+                        <input type="text" class="form-control form-input-full" @bind="tempPreviewText" @bind:event="oninput" placeholder="e.g., Take a look at what you left behind..." />
+                    </div>
+                </div>
+
+                <div class="image-insert-box">
+                    <div class="image-box-header">
+                        <div class="image-header-title">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Product Images
+                        </div>
+                        <button class="btn-hide-images" @onclick="ToggleImages">
+                            @(tempShowImages ? "Hide Images" : "Show Images")
+                        </button>
+                    </div>
+
+                    @if (tempShowImages)
+                    {
+                        <div class="image-placeholders">
+                            <div class="image-placeholder">
+                                <span>Product 1</span>
+                            </div>
+                            <div class="image-placeholder">
+                                <span>Product 2</span>
+                            </div>
+                            <div class="image-placeholder" style="border-style: solid; background: white;">
+                                <button class="btn-add-photo">+ Add</button>
+                            </div>
+                        </div>
+                        <p class="form-hint" style="margin-top: 0.5rem;">These will be dynamically replaced by the customer's cart items.</p>
+                    }
+                </div>
+
+                <div class="tip-box">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Use <strong>{{Customer.First_Name}}</strong> to insert the customer's name dynamically.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Body</label>
+                    <textarea class="body-textarea" @bind="tempBody" @bind:event="oninput"></textarea>
+                </div>
+
+                <div class="preview-section">
+                    <div class="preview-label">
+                        <span>Live Letter Preview</span>
+                        <span class="preview-badge">AUTOMATION PREVIEW</span>
+                    </div>
+                    <div class="preview-content">
+                        <div class="preview-subject">
+                            Subject: @(string.IsNullOrEmpty(tempSubject) ? "(No Subject)" : tempSubject)
+                        </div>
+                        <div style="color: #9ca3af; font-size: 0.8rem; margin-bottom: 1rem; font-style: italic;">
+                            @(string.IsNullOrEmpty(tempPreviewText) ? "(No preview text set)" : tempPreviewText)
+                        </div>
+                        
+                        @((MarkupString)GetPreviewContent())
+                        
+                        @if (tempShowImages)
+                        {
+                            <div style="margin-top: 1rem; padding: 1rem; background: #f3f4f6; text-align: center; border-radius: 4px; color: #6b7280; font-size: 0.8rem;">
+                                [Dynamic Cart Product Images Will Appear Here]
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" @onclick="() => showEditEmailModal = false">Cancel</button>
+                <button class="btn-modal-save" @onclick="SaveEmailStep">Save Changes</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // --- Data Models ---
+    public class Voucher
+    {
+        public string Code { get; set; } = "";
+        public string Description { get; set; } = "";
+        public bool IsActive { get; set; }
+    }
+
+    public class SequenceStep
+    {
+        public int Id { get; set; }
+        public int StepNumber { get; set; }
+        public string Title { get; set; } = "";
+        public bool IsEditable { get; set; }
+        // Email Content Data
+        public string Subject { get; set; } = "";
+        public string PreviewText { get; set; } = "";
+        public string Body { get; set; } = "";
+    }
+
+    // --- State ---
+    private List<Voucher> Vouchers = new List<Voucher> {
+        new Voucher { Code = "WELCOME10", Description = "10% Off", IsActive = true },
+        new Voucher { Code = "FREESHIP", Description = "Free Shipping", IsActive = true },
+        new Voucher { Code = "VIP500", Description = "₱500 Off", IsActive = false }
+    };
+
+    private List<SequenceStep> SequenceSteps = new List<SequenceStep> {
+        new SequenceStep {
+            Id = 1, StepNumber = 1, Title = "1st Reminder Email", IsEditable = true,
+            Subject = "Your cart is waiting for you!",
+            PreviewText = "Don't miss out on these items...",
+            Body = "Hi {{Customer.First_Name}},\n\nWe noticed you left some items in your cart. They are selling out fast, so complete your purchase now!\n\nRegards,\nThe Team"
+        },
+        new SequenceStep {
+            Id = 2, StepNumber = 2, Title = "2nd Reminder Email", IsEditable = true,
+            Subject = "Still interested?",
+            PreviewText = "Your items are selling out fast.",
+            Body = "Hi {{Customer.First_Name}},\n\nJust a friendly reminder about your cart. We saved it for you."
+        },
+        new SequenceStep {
+            Id = 3, StepNumber = 3, Title = "Final Offer", IsEditable = false
+        }
+    };
+
+    // --- Create Voucher Logic ---
+    private bool showCreateVoucherModal = false;
+    private string newVoucherCode = "";
+    private string newDiscountType = "Percentage";
+    private int newDiscountValue = 10;
+    private bool newIsActive = true;
+
+    private void OpenCreateVoucherModal()
+    {
+        newVoucherCode = ""; newDiscountType = "Percentage"; newDiscountValue = 10; newIsActive = true;
+        showCreateVoucherModal = true;
+    }
+
+    private void SaveNewVoucher()
+    {
+        if (!string.IsNullOrWhiteSpace(newVoucherCode))
+        {
+            string desc = newDiscountType == "Percentage" ? $"{newDiscountValue}% Off" : $"₱{newDiscountValue:N0} Off";
+            Vouchers.Add(new Voucher { Code = newVoucherCode.ToUpper(), Description = desc, IsActive = newIsActive });
+            showCreateVoucherModal = false;
+        }
+    }
+
+    private void ToggleVoucher(Voucher v) { v.IsActive = !v.IsActive; }
+
+    // --- Edit Email Logic ---
+    private bool showEditEmailModal = false;
+    private SequenceStep? currentEditingStep;
+    
+    // Temp vars for editing
+    private string tempTitle = "";
+    private string tempSubject = "";
+    private string tempPreviewText = "";
+    private string tempBody = "";
+    private bool tempShowImages = true;
+
+    private void OpenEditEmailModal(SequenceStep step)
+    {
+        currentEditingStep = step;
+        // Load data into temp vars
+        tempTitle = step.Title;
+        tempSubject = step.Subject;
+        tempPreviewText = step.PreviewText;
+        tempBody = step.Body;
+        tempShowImages = true; // Default to showing images
+        showEditEmailModal = true;
+    }
+
+    private void ToggleImages()
+    {
+        tempShowImages = !tempShowImages;
+    }
+
+    // Helper to simulate variables in the live preview
+    private string GetPreviewContent()
+    {
+        if (string.IsNullOrEmpty(tempBody)) return "";
+        
+        // Simple replacement to show what the email looks like to a user
+        // Using "John" as a placeholder for {{Customer.First_Name}}
+        return tempBody
+            .Replace("{{Customer.First_Name}}", "John")
+            .Replace("\n", "<br>"); // Ensure line breaks show in HTML preview
+    }
+
+    private void SaveEmailStep()
+    {
+        if (currentEditingStep != null)
+        {
+            currentEditingStep.Title = tempTitle;
+            currentEditingStep.Subject = tempSubject;
+            currentEditingStep.PreviewText = tempPreviewText;
+            currentEditingStep.Body = tempBody;
+            showEditEmailModal = false;
+        }
+    }
+}

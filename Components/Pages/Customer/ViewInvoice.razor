@@ -1,0 +1,396 @@
+@page "/invoice/{OrderNumber}"
+@using crmproj.Models
+
+<PageTitle>Invoice #@OrderNumber - ShoeStore</PageTitle>
+
+<style>
+    /* --- SCREEN STYLES (Dark Theme) --- */
+    .invoice-container {
+        background-color: #0C0809;
+        min-height: 100vh;
+        padding: 3rem 1rem;
+        font-family: 'Manrope', sans-serif;
+        color: #FDFAFA;
+    }
+
+    .invoice-card {
+        background-color: #1a1a1a;
+        max-width: 56rem;
+        /* max-w-4xl */
+        margin: 0 auto;
+        border: 1px solid #333;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .invoice-header {
+        background-color: #222;
+        padding: 2.5rem;
+        border-bottom: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .brand-logo {
+        font-family: 'Gloock', serif;
+        font-size: 2rem;
+        color: #ECCACB;
+        /* Rose Gold */
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    .invoice-meta {
+        text-align: right;
+    }
+
+    .invoice-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #FDFAFA;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .meta-text {
+        color: #9ca3af;
+        font-size: 0.9rem;
+        margin: 0.25rem 0;
+    }
+
+    .invoice-body {
+        padding: 2.5rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .info-group h4 {
+        color: #ECCACB;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+
+    .info-group p {
+        color: #d1d5db;
+        font-size: 0.95rem;
+        margin: 0.25rem 0;
+        line-height: 1.5;
+    }
+
+    /* Table Styles */
+    .invoice-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 2rem;
+    }
+
+    .invoice-table th {
+        text-align: left;
+        padding: 1rem;
+        border-bottom: 1px solid #4b5563;
+        color: #9ca3af;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    .invoice-table td {
+        padding: 1.25rem 1rem;
+        border-bottom: 1px solid #333;
+        color: #FDFAFA;
+        font-size: 0.95rem;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    /* Totals Section */
+    .invoice-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 1rem;
+    }
+
+    .totals-box {
+        width: 18rem;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        color: #9ca3af;
+        font-size: 0.9rem;
+    }
+
+    .grand-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #4b5563;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #D8AD9C;
+    }
+
+    /* Actions */
+    .action-bar {
+        background-color: #222;
+        padding: 1.5rem 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #333;
+    }
+
+    .btn-print {
+        background-color: #c4788b;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s;
+    }
+
+    .btn-print:hover {
+        background-color: #b06a7b;
+    }
+
+    .btn-back {
+        color: #9ca3af;
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-back:hover {
+        color: #FDFAFA;
+    }
+
+    /* --- PRINTER FRIENDLY STYLES (Inverts colors for paper) --- */
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .invoice-card,
+        .invoice-card * {
+            visibility: visible;
+        }
+
+        .invoice-card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            box-shadow: none;
+            border: none;
+            background-color: white !important;
+            color: black !important;
+        }
+
+        .invoice-header,
+        .invoice-footer,
+        .action-bar,
+        .invoice-body {
+            background-color: white !important;
+            border-color: #ddd !important;
+        }
+
+        .action-bar {
+            display: none;
+        }
+
+        /* Hide buttons on print */
+        .brand-logo,
+        .invoice-title,
+        .info-group h4,
+        .grand-total {
+            color: black !important;
+        }
+
+        .meta-text,
+        .info-group p,
+        .invoice-table th,
+        .total-row {
+            color: #555 !important;
+        }
+
+        .invoice-table td,
+        .invoice-table th {
+            border-bottom: 1px solid #ddd !important;
+        }
+
+        .invoice-container {
+            padding: 0;
+            background-color: white;
+        }
+    }
+
+    .div-1 {
+        margin-bottom: 100px;
+    }
+</style>
+
+<div class="invoice-container div-1">
+
+    <div class="invoice-card">
+
+        <div class="invoice-header">
+            <div>
+                <h1 class="brand-logo">Arabesque.</h1>
+                <p class="meta-text" style="margin-top: 0.5rem;">support@arabesque.com</p>
+                <p class="meta-text">+1 (555) 123-4567</p>
+            </div>
+            <div class="invoice-meta">
+                <h2 class="invoice-title">INVOICE</h2>
+                <p class="meta-text"><strong>Order #:</strong> @CurrentOrder.OrderNumber</p>
+                <p class="meta-text"><strong>Date:</strong> @CurrentOrder.Date.ToString("MMM dd, yyyy")</p>
+                <p class="meta-text"><strong>Status:</strong> <span
+                        style="color: #34d399; font-weight: 700;">Paid</span></p>
+            </div>
+        </div>
+
+        <div class="invoice-body">
+            <div class="info-grid">
+                <div class="info-group">
+                    <h4>Bill To</h4>
+                    <p><strong>Ariana Grande</strong></p>
+                    <p>123 Beverly Hills</p>
+                    <p>Los Angeles, CA 90210</p>
+                    <p>United States</p>
+                </div>
+                <div class="info-group">
+                    <h4>Ship To</h4>
+                    <p><strong>Ariana Grande</strong></p>
+                    <p>123 Beverly Hills</p>
+                    <p>Los Angeles, CA 90210</p>
+                    <p>United States</p>
+                </div>
+            </div>
+
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">Item Description</th>
+                        <th class="text-center">Size</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-right">Price</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in CurrentOrder.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong style="display: block; font-size: 1rem;">@item.Name</strong>
+                                <span style="font-size: 0.85rem; color: #9ca3af;">@item.Category</span>
+                            </td>
+                            <td class="text-center">@item.Size</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-right">₱@item.Price.ToString("N2")</td>
+                            <td class="text-right">₱@((item.Price * item.Quantity).ToString("N2"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="invoice-footer">
+                <div class="totals-box">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span>₱@CurrentOrder.TotalAmount.ToString("N2")</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Tax (0%)</span>
+                        <span>₱0.00</span>
+                    </div>
+                    <div class="grand-total">
+                        <span>Total</span>
+                        <span>₱@CurrentOrder.TotalAmount.ToString("N2")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <a href="/order-history" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Back to History
+            </a>
+            <button class="btn-print" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> Print Invoice
+            </button>
+        </div>
+
+    </div>
+</div>
+<Footer />
+@code {
+    [Parameter]
+    public string OrderNumber { get; set; } = "";
+
+    private Order CurrentOrder = new Order();
+
+    protected override void OnInitialized()
+    {
+        // Simulate fetching order data based on OrderNumber
+        CurrentOrder = new Order
+        {
+            OrderNumber = OrderNumber ?? "ORD-8821-XJ",
+            Date = new DateTime(2025, 11, 24),
+            TotalAmount = 4280.00,
+            Items = new List<OrderItem>
+{
+new OrderItem { Name = "Pirouette Flow", Category = "Ballet Flats Sneakers", Size = 8, Quantity = 1, Price = 2100.00 },
+new OrderItem { Name = "Pirouette Sprint", Category = "Street Ballet Sneakers", Size = 10, Quantity = 1, Price = 2180.00 }
+}
+        };
+    }
+
+    // Models for this page (Can be moved to Models folder)
+    public class Order
+    {
+        public string OrderNumber { get; set; } = "";
+        public DateTime Date { get; set; }
+        public double TotalAmount { get; set; }
+        public List<OrderItem> Items { get; set; } = new();
+    }
+
+    public class OrderItem
+    {
+        public string Name { get; set; } = "";
+        public string Category { get; set; } = "";
+        public int Size { get; set; }
+        public int Quantity { get; set; }
+        public double Price { get; set; }
+    }
+}

@@ -1,0 +1,814 @@
+@page "/admin/customers"
+@layout crmproj.Components.Layout.AdminLayout
+@using crmproj.Models
+@rendermode InteractiveServer
+
+<PageTitle>Customer CRM - Admin</PageTitle>
+
+<style>
+    /* --- Page Layout --- */
+    .page-wrapper {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1f2937;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* --- Top Header --- */
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .main-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        color: #111827;
+    }
+
+    /* --- Filter Bar --- */
+    .filter-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-left {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .filter-right {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-white {
+        background-color: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-white:hover {
+        background-color: #f9fafb;
+    }
+
+    .badge-count {
+        background-color: #fee2e2;
+        color: #ef4444;
+        font-size: 0.75rem;
+        padding: 0.1rem 0.4rem;
+        border-radius: 9999px;
+        font-weight: 600;
+    }
+
+    .results-text {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-left: 0.5rem;
+    }
+
+    /* --- Table Card --- */
+    .table-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .card-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0;
+    }
+
+    .badge-gray {
+        background-color: #f3f4f6;
+        color: #4b5563;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 9999px;
+        font-weight: 500;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box input {
+        padding: 0.5rem 1rem 0.5rem 2.25rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        width: 280px;
+        font-size: 0.875rem;
+        outline: none;
+    }
+
+    .search-box svg {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* --- Table Styling --- */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th {
+        text-align: left;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6b7280;
+        background-color: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .data-table td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.875rem;
+        color: #4b5563;
+    }
+
+    .data-table tr:hover {
+        background-color: #f9fafb;
+        cursor: pointer;
+    }
+
+    /* Column Specifics */
+    .col-checkbox {
+        width: 40px;
+    }
+
+    .checkbox {
+        width: 1.125rem;
+        height: 1.125rem;
+        border-radius: 0.25rem;
+        border: 1px solid #d1d5db;
+        cursor: pointer;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .user-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-name {
+        font-weight: 500;
+        color: #111827;
+    }
+
+    .user-id-sub {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+
+    .text-currency {
+        font-family: monospace;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .btn-view-details {
+        color: #db2777;
+        /* Pink-600 */
+        background: none;
+        border: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .btn-view-details:hover {
+        text-decoration: underline;
+        color: #be185d;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .status-active {
+        background-color: #ECFDF5;
+        color: #027A48;
+    }
+
+    .status-dot-active {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: #12B76A;
+    }
+
+    .status-abandoned {
+        background-color: #FEF2F2;
+        color: #B91C1C;
+    }
+
+    .status-dot-abandoned {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: #EF4444;
+    }
+
+    /* Footer */
+    .card-footer {
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .page-nav-btn {
+        background: white;
+        border: 1px solid #e5e7eb;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        color: #374151;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+    }
+
+    .page-num {
+        width: 2rem;
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+        cursor: pointer;
+    }
+
+    .page-num.active {
+        background-color: #f9fafb;
+        color: #111827;
+        font-weight: 600;
+    }
+
+    /* --- Detailed Modal Styles (From Old Version) --- */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(75, 85, 99, 0.75);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+    }
+
+    .modal-card {
+        background-color: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        width: 100%;
+        max-width: 56rem;
+        height: 600px;
+        display: flex;
+        overflow: hidden;
+    }
+
+    /* Modal Left Panel */
+    .modal-left {
+        width: 33.33%;
+        background-color: #f9fafb;
+        border-right: 1px solid #e5e7eb;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .modal-avatar-large {
+        height: 6rem;
+        width: 6rem;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 1rem;
+        background-color: #e5e7eb;
+    }
+
+    .modal-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .modal-email {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+        margin-top: 0.25rem;
+    }
+
+    .info-box {
+        background-color: white;
+        padding: 0.75rem;
+        border-radius: 0.25rem;
+        border: 1px solid #e5e7eb;
+        width: 100%;
+        text-align: left;
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    .info-value {
+        font-weight: 500;
+        margin: 0;
+        font-size: 0.875rem;
+    }
+
+    .text-green {
+        color: #16a34a;
+    }
+
+    .text-red {
+        color: #ef4444;
+    }
+
+    .modal-close-btn {
+        margin-top: auto;
+        width: 100%;
+        background-color: #e5e7eb;
+        color: #1f2937;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .modal-close-btn:hover {
+        background-color: #d1d5db;
+    }
+
+    /* Modal Right Panel */
+    .modal-right {
+        width: 66.66%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tabs-nav {
+        display: flex;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .tab-btn {
+        flex: 1;
+        padding: 1rem;
+        text-align: center;
+        font-weight: 700;
+        background: none;
+        cursor: pointer;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #6b7280;
+    }
+
+    .tab-btn:hover {
+        background-color: #f9fafb;
+    }
+
+    .tab-btn.active {
+        border-bottom-color: #2563eb;
+        color: #2563eb;
+    }
+
+    .tab-content {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    /* History Items */
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .status-delivered {
+        background-color: #dcfce7;
+        color: #166534;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+    }
+
+    /* Notes Section */
+    .notes-input-group {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .note-input {
+        flex: 1;
+        border: 1px solid #d1d5db;
+        border-radius: 0.25rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .add-note-btn {
+        background-color: #2563eb;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+    }
+
+    .note-item {
+        background-color: #fefce8;
+        border: 1px solid #fef08a;
+        color: #1f2937;
+        font-size: 0.875rem;
+        padding: 0.75rem;
+        border-radius: 0.25rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .space-y-4>*+* {
+        margin-top: 1rem;
+    }
+</style>
+
+<div class="page-wrapper">
+
+    <div class="filter-bar">
+        <div class="filter-left">
+            <button class="btn-white">4 Selected</button>
+            <button class="btn-white">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+                    </path>
+                </svg>
+                Filter <span class="badge-count">4</span>
+            </button>
+            <button class="btn-white">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
+                    </path>
+                </svg>
+                Filters
+            </button>
+            <span class="results-text">120 Results</span>
+        </div>
+        <div class="filter-right">
+            <button class="btn-white">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                Import/Export
+            </button>
+            <button class="btn-white" style="padding: 0.5rem;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z">
+                    </path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="card-header">
+            <div class="card-title-wrap">
+                <h2 class="card-title">Customer Activities</h2>
+                <span class="badge-gray">New Data</span>
+            </div>
+            <div class="search-box" style="width:auto;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" placeholder="Search" style="width: 250px; background-color: #f9fafb;" />
+            </div>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="col-checkbox"><input type="checkbox" class="checkbox" /></th>
+                    <th>Cart ID <svg style="width:10px; display:inline;" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg></th>
+                    <th>Customer Name / ID</th>
+                    <th>Status</th>
+                    <th>Abandoned Items</th>
+                    <th>Cart Value</th>
+                    <th>Last Activity</th>
+                    <th>Time Since<br /><span style="font-size:0.7rem; font-weight:400;">Last Activity</span></th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cx in CustomerList)
+                {
+                    <tr @onclick="() => ViewCustomer(cx)">
+                        <td class="col-checkbox"><input type="checkbox" class="checkbox" /></td>
+                        <td>#30@(66 - cx.Id + 1)</td>
+                        <td>
+                            <div class="user-info">
+                                <img src="@GetAvatarUrl(cx.Id)" class="avatar" alt="User" />
+                                <div class="user-text">
+                                    <span class="user-name">@cx.Name</span>
+                                    <span class="user-id-sub">#9866</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (cx.Status == "Active")
+                            {
+                                <span class="status-badge status-active">
+                                    <span class="status-dot-active"></span> Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-abandoned">
+                                    <span class="status-dot-abandoned"></span> Abandoned
+                                </span>
+                            }
+                        </td>
+                        <td>@((cx.Id * 3) + 2)</td>
+                        <td class="text-currency">₱ 2,2034.00</td>
+                        <td>@cx.LastVisit.ToString("MMM d, yyyy")</td>
+                        <td>2h 15m</td>
+                        <td>
+                            <button class="btn-view-details" @onclick:stopPropagation @onclick="() => ViewCustomer(cx)">View
+                                Details</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="card-footer">
+            <button class="page-nav-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Previous
+            </button>
+            <div class="pagination">
+                <span class="page-num active">1</span>
+                <span class="page-num">2</span>
+                <span class="page-num">3</span>
+                <span class="page-num">...</span>
+                <span class="page-num">8</span>
+                <span class="page-num">9</span>
+                <span class="page-num">10</span>
+            </div>
+            <button class="page-nav-btn">
+                Next
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3">
+                    </path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (selectedCustomer != null)
+{
+    <div class="modal-overlay">
+        <div class="modal-card">
+
+            <div class="modal-left">
+                <img src="@GetAvatarUrl(selectedCustomer.Id)" class="modal-avatar-large" alt="Profile" />
+                <h2 class="modal-name">@selectedCustomer.Name</h2>
+                <p class="modal-email">@selectedCustomer.Email</p>
+
+                <div class="space-y-4" style="width: 100%;">
+                    <div class="info-box">
+                        <p class="info-label">Phone</p>
+                        <p class="info-value">0912-345-6789</p>
+                    </div>
+                    <div class="info-box">
+                        <p class="info-label">Total Spent</p>
+                        <p class="info-value text-green">₱ 2,2034.00</p>
+                    </div>
+                    <div class="info-box">
+                        <p class="info-label">Cart Status</p>
+                        <p class="info-value text-red">Abandoned (2 items)</p>
+                    </div>
+                </div>
+
+                <button @onclick="CloseModal" class="modal-close-btn">Close</button>
+            </div>
+
+            <div class="modal-right">
+                <div class="tabs-nav">
+                    <button @onclick='() => activeTab = "History"'
+                        class="tab-btn @(activeTab == "History" ? "active" : "")">
+                        Purchase History
+                    </button>
+                    <button @onclick='() => activeTab = "Notes"' class="tab-btn @(activeTab == "Notes" ? "active" : "")">
+                        CRM Notes
+                    </button>
+                </div>
+
+                <div class="tab-content">
+                    @if (activeTab == "History")
+                    {
+                        <h3 class="modal-name" style="margin-bottom:1rem; font-size:1rem;">Recent Orders</h3>
+                        <div class="space-y-4">
+                            <div class="history-item">
+                                <div>
+                                    <p style="font-weight:700; margin:0;">Order #1024</p>
+                                    <p style="font-size:0.75rem; color:#6b7280; margin:0;">Sep 12, 2025</p>
+                                </div>
+                                <div style="text-align:right;">
+                                    <p style="font-weight:700; margin:0;">₱ 120.00</p>
+                                    <span class="status-delivered">Delivered</span>
+                                </div>
+                            </div>
+                            <div class="history-item">
+                                <div>
+                                    <p style="font-weight:700; margin:0;">Order #998</p>
+                                    <p style="font-size:0.75rem; color:#6b7280; margin:0;">Aug 24, 2025</p>
+                                </div>
+                                <div style="text-align:right;">
+                                    <p style="font-weight:700; margin:0;">₱ 45.50</p>
+                                    <span class="status-delivered">Delivered</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (activeTab == "Notes")
+                    {
+                        <h3 class="modal-name" style="margin-bottom:1rem; font-size:1rem;">Internal Notes</h3>
+
+                        <div class="notes-input-group">
+                            <input @bind="newNote" type="text" placeholder="Add a note..." class="note-input">
+                            <button @onclick="AddNote" class="add-note-btn">Add</button>
+                        </div>
+
+                        <div>
+                            @foreach (var note in selectedCustomer.Notes)
+                            {
+                                <div class="note-item">
+                                    @note
+                                </div>
+                            }
+                            @if (selectedCustomer.Notes.Count == 0)
+                            {
+                                <p style="text-align:center; color:#9ca3af; font-style:italic;">No notes yet.</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // Data List
+    private List<Customer> CustomerList = new List<Customer>
+{
+new Customer { Id = 1, Name = "Olivia Rhye", Email = "@@olivia", LastVisit = new DateTime(2025, 1, 6), Status =
+"Active", Notes = new List<string>() },
+new Customer { Id = 2, Name = "Phoenix Baker", Email = "@@phoenix", LastVisit = new DateTime(2025, 1, 6), Status =
+"Abandoned", Notes = new List<string>{ "Needs follow up" } },
+new Customer { Id = 3, Name = "Lana Steiner", Email = "@@lana", LastVisit = new DateTime(2025, 1, 6), Status = "Active",
+Notes = new List<string>() },
+new Customer { Id = 4, Name = "Demi Wilkinson", Email = "@@demi", LastVisit = new DateTime(2025, 1, 5), Status =
+"Abandoned", Notes = new List<string>() },
+new Customer { Id = 5, Name = "Candice Wu", Email = "@@candice", LastVisit = new DateTime(2025, 1, 5), Status =
+"Active", Notes = new List<string>() },
+new Customer { Id = 6, Name = "Natali Craig", Email = "@@natali", LastVisit = new DateTime(2025, 1, 5), Status =
+"Active", Notes = new List<string>() },
+new Customer { Id = 7, Name = "Drew Cano", Email = "@@drew", LastVisit = new DateTime(2025, 1, 4), Status = "Abandoned",
+Notes = new List<string>() },
+new Customer { Id = 8, Name = "Orlando Diggs", Email = "@@orlando", LastVisit = new DateTime(2025, 1, 3), Status =
+"Abandoned", Notes = new List<string>() },
+new Customer { Id = 9, Name = "Andi Lane", Email = "@@andi", LastVisit = new DateTime(2025, 1, 3), Status = "Abandoned",
+Notes = new List<string>() },
+new Customer { Id = 10, Name = "Kate Morrison", Email = "@@kate", LastVisit = new DateTime(2025, 1, 3), Status =
+"Active", Notes = new List<string>() },
+};
+
+    private Customer? selectedCustomer;
+    private string activeTab = "History";
+    private string newNote = "";
+
+    private void ViewCustomer(Customer cx)
+    {
+        selectedCustomer = cx;
+        activeTab = "History"; // Default to History tab
+    }
+
+    private void CloseModal()
+    {
+        selectedCustomer = null;
+    }
+
+    private void AddNote()
+    {
+        if (!string.IsNullOrWhiteSpace(newNote) && selectedCustomer != null)
+        {
+            selectedCustomer.Notes.Add($"{DateTime.Now.ToShortDateString()}: {newNote}");
+            newNote = ""; // Clear input
+        }
+    }
+
+    private string GetAvatarUrl(int id)
+    {
+        return $"https://i.pravatar.cc/150?img={id + 10}";
+    }
+}

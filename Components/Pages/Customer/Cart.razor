@@ -1,0 +1,659 @@
+@page "/cart"
+@using crmproj.Models
+@using crmproj.Services
+@inject CartService MyCart
+@inject NavigationManager Nav
+
+<PageTitle>Shopping Cart - ShoeStore</PageTitle>
+
+<style>
+    /* --- 1. PAGE CONTAINER --- */
+    .cart-container {
+        background-color: #0C0809;
+        min-height: 100vh;
+        font-family: 'Poppins', sans-serif;
+        color: #FDFAFA;
+    }
+
+    .page-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin-bottom: 2rem;
+        color: #ECCACB;
+    }
+
+    /* --- 2. CART LAYOUT --- */
+    .cart-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        margin-bottom: 6rem;
+        /* Added margin to separate from New Picks */
+    }
+
+    @@media (min-width: 1024px) {
+        .cart-layout {
+            flex-direction: row;
+        }
+    }
+
+    .cart-items-col {
+        flex: 1;
+    }
+
+    .summary-col {
+        width: 100%;
+    }
+
+    @@media (min-width: 1024px) {
+        .summary-col {
+            width: 24rem;
+        }
+    }
+
+    /* --- 3. CART ITEM & SUMMARY STYLES (Existing) --- */
+    .alert-recovered {
+        background-color: rgba(16, 185, 129, 0.1);
+        border-left: 4px solid #10b981;
+        color: #d1fae5;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        border-radius: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @@keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: .7;
+        }
+    }
+
+    .code-badge {
+        font-family: monospace;
+        background-color: rgba(16, 185, 129, 0.2);
+        padding: 0 0.25rem;
+        border-radius: 0.25rem;
+        color: #6ee7b7;
+    }
+
+    .empty-cart-box {
+        text-align: center;
+        padding: 5rem 1rem;
+        background-color: #1a1a1a;
+        border-radius: 1rem;
+        border: 2px dashed #374151;
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        color: #4b5563;
+        display: block;
+    }
+
+    .empty-text {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #9ca3af;
+        margin-bottom: 1.5rem;
+    }
+
+    .cart-item {
+        display: flex;
+        background-color: #1a1a1a;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid #333;
+        margin-bottom: 1rem;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cart-item:hover {
+        transform: translateY(-2px);
+        border-color: #c4788b;
+    }
+
+    .item-img-wrapper {
+        height: 6rem;
+        width: 6rem;
+        flex-shrink: 0;
+        border-radius: 0.5rem;
+        background-color: #F3E5E5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem;
+    }
+
+    .item-img {
+        height: 100%;
+        width: 100%;
+        object-fit: contain;
+    }
+
+    .item-details {
+        margin-left: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .item-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #FDFAFA;
+        margin-bottom: 0.25rem;
+    }
+
+    .item-price {
+        color: #ECCACB;
+    }
+
+    .item-size {
+        font-size: 0.875rem;
+        color: #9ca3af;
+    }
+
+    .item-actions {
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+    }
+
+    .qty-wrapper {
+        display: flex;
+        align-items: center;
+        border: 1px solid #4b5563;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .qty-btn {
+        padding: 0.25rem 0.75rem;
+        color: #FDFAFA;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+    }
+
+    .qty-btn:hover {
+        background-color: #374151;
+    }
+
+    .qty-val {
+        padding: 0.25rem 0.75rem;
+        border-left: 1px solid #4b5563;
+        border-right: 1px solid #4b5563;
+        font-size: 0.875rem;
+    }
+
+    .remove-btn {
+        color: #ef4444;
+        font-size: 0.875rem;
+        font-weight: 500;
+        background: none;
+        border: none;
+        cursor: pointer;
+        transition: color 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .remove-btn:hover {
+        color: #f87171;
+        text-decoration: underline;
+    }
+
+    .summary-box {
+        background-color: #1a1a1a;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid #333;
+        position: sticky;
+        top: 6rem;
+    }
+
+    .summary-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #FDFAFA;
+        margin-bottom: 1.5rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        color: #d1d5db;
+        font-size: 0.95rem;
+    }
+
+    .total-row {
+        border-top: 1px solid #374151;
+        padding-top: 1rem;
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+    }
+
+    .total-label {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #FDFAFA;
+    }
+
+    .total-val {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #D8AD9C;
+    }
+
+    .btn-primary {
+        background-color: #c4788b;
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 9999px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.2s;
+        display: inline-block;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        text-align: center;
+    }
+
+    .btn-primary:hover {
+        background-color: #b06a7b;
+    }
+
+    .login-box {
+        background-color: #2a2a2a;
+        border: 1px solid #DE869E;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .login-title {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #ECCACB;
+        margin-bottom: 0.75rem;
+    }
+
+    .btn-login-email {
+        display: block;
+        width: 100%;
+        background-color: transparent;
+        border: 1px solid #DE869E;
+        color: #DE869E;
+        text-align: center;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-decoration: none;
+        margin-bottom: 0.5rem;
+        transition: all 0.2s;
+    }
+
+    .btn-login-email:hover {
+        background-color: #c4788b;
+        color: white;
+    }
+
+    .btn-google {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        background-color: white;
+        color: #374151;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        font-weight: 700;
+        font-size: 0.875rem;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .btn-google:hover {
+        background-color: #f3f4f6;
+    }
+
+    .google-icon {
+        margin-right: 0.5rem;
+        font-size: 1.2rem;
+        background: conic-gradient(from -45deg, #ea4335 110deg, #4285f4 90deg 180deg, #34a853 180deg 270deg, #fbbc05 270deg) 73% 55%/150% 150% no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .divider {
+        border-top: 1px solid #4b5563;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+    }
+
+    .guest-input {
+        width: 100%;
+        padding: 0.5rem;
+        background-color: #111;
+        border: 1px solid #4b5563;
+        color: white;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+    }
+
+    .btn-save {
+        background-color: #ECCACB;
+        color: #374151;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.375rem;
+        font-weight: 700;
+        font-size: 0.75rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-disabled {
+        background-color: #4b5563;
+        color: #9ca3af;
+        cursor: not-allowed;
+    }
+
+    /* --- 5. NEW PICKS SECTION STYLES (Added) --- */
+    .section-header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 3rem;
+        padding-right: 1rem;
+        border-top: 1px solid #333;
+        /* Separator Line */
+        padding-top: 3rem;
+    }
+
+    .section-title {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #ECCACB;
+        line-height: 0.85;
+        margin-bottom: 0;
+        text-transform: uppercase;
+    }
+
+    .shop-drops-btn {
+        background-color: #c4788b;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        margin-bottom: 10px;
+        display: inline-block;
+    }
+
+    .shop-drops-btn:hover {
+        background-color: #b06a7b;
+        transform: translateY(-2px);
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.5rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    @@media (min-width: 640px) {
+        .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (min-width: 768px) {
+        .product-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @@media (min-width: 1024px) {
+        .product-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    .div-1 {
+        margin-bottom: 100px;
+    }
+</style>
+
+<div class="cart-container">
+    <div class="max-w-7xl mx-auto div-1">
+
+        @if (IsRecoveredSession)
+        {
+            <div class="alert-recovered">
+                <div>
+                    <p style="font-weight: 700;">Welcome back!</p>
+                    <p style="font-size: 0.875rem;">We restored your cart. Discount code <span
+                            class="code-badge">@DiscountCode</span> has been applied!</p>
+                </div>
+                <span style="font-size: 1.5rem;">🎉</span>
+            </div>
+        }
+
+        <h1 class="page-title">Shopping Cart</h1>
+
+        @if (MyCart.CartItems.Count == 0)
+        {
+            <div class="empty-cart-box">
+                <i class="fa-solid fa-cart-shopping empty-icon"></i>
+                <h2 class="empty-text">Your cart is empty</h2>
+                <a href="/shop" class="btn-primary" style="width: auto; padding-left: 2rem; padding-right: 2rem;">
+                    Start Shopping
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="cart-layout">
+                <div class="cart-items-col">
+                    @foreach (var item in MyCart.CartItems)
+                    {
+                        <div class="cart-item">
+                            <div class="item-img-wrapper">
+                                <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="item-img">
+                            </div>
+                            <div class="item-details">
+                                <div class="item-header">
+                                    <h3>@item.Product.Name</h3>
+                                    <p class="item-price">₱@((item.Product.Price * item.Quantity).ToString("0.00"))</p>
+                                </div>
+                                <p class="item-size">Size: @item.Size</p>
+
+                                <div class="item-actions">
+                                    <div class="qty-wrapper">
+                                        <button class="qty-btn"
+                                            @onclick="() => { if (item.Quantity > 1) item.Quantity--; }">-</button>
+                                        <span class="qty-val">@item.Quantity</span>
+                                        <button class="qty-btn" @onclick="() => item.Quantity++">+</button>
+                                    </div>
+                                    <button type="button" @onclick="() => MyCart.RemoveFromCart(item)" class="remove-btn">
+                                        <i class="fa-solid fa-trash-can"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="summary-col">
+                    <div class="summary-box">
+                        <h2 class="summary-title">Order Summary</h2>
+                        <div class="summary-row">
+                            <p>Subtotal</p>
+                            <p>₱@MyCart.CartItems.Sum(i => i.Product.Price * i.Quantity).ToString("0.00")</p>
+                        </div>
+                        @if (IsRecoveredSession)
+                        {
+                            <div class="summary-row" style="color: #10b981; font-weight: 700;">
+                                <p>Discount (@DiscountCode)</p>
+                                <p>-10%</p>
+                            </div>
+                        }
+                    <div class="total-row">
+                        <p class="total-label">Order Total</p>
+                        <p class="total-val">
+                            ₱@( (MyCart.CartItems.Sum(i => i.Product.Price * i.Quantity) * (IsRecoveredSession ? 0.90 :
+                                                       1.0)).ToString("0.00") )
+                            </p>
+                        </div>
+
+                        @if (!IsUserLoggedIn)
+                        {
+                            <div class="login-box">
+                                <h3 class="login-title">To Checkout, please:</h3>
+                                <div style="margin-bottom: 1rem;">
+                                    <a href="/login" class="btn-login-email">Login with Email</a>
+                                    <button class="btn-google">
+                                        <i class="fa-brands fa-google google-icon"></i> Continue with Google
+                                    </button>
+                                </div>
+                                <div class="divider">
+                                    <p style="font-size: 0.75rem; color: #ECCACB; margin-bottom: 0.5rem; font-weight: 700;">Or
+                                        Checkout as Guest:</p>
+                                    @if (string.IsNullOrEmpty(MyCart.GuestEmail))
+                                    {
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <input @bind="tempGuestEmail" type="email" placeholder="Enter email"
+                                                class="guest-input" />
+                                            <button @onclick="SaveGuestEmail" class="btn-save">Save</button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div
+                                            style="display: flex; justify-content: space-between; align-items: center; background: #333; padding: 0.5rem; border-radius: 0.25rem;">
+                                            <span style="font-size: 0.75rem; color: #d1d5db;">Guest:
+                                                <strong>@MyCart.GuestEmail</strong></span>
+                                            <button @onclick='() => MyCart.SetGuestEmail("")'
+                                                style="font-size: 0.75rem; color: #60a5fa; background: none; border: none; cursor: pointer; text-decoration: underline;">Edit</button>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            @if (string.IsNullOrEmpty(MyCart.GuestEmail))
+                            {
+                                <button class="btn-primary btn-disabled" disabled>Login or Enter Email to Checkout</button>
+                            }
+                            else
+                            {
+                                <a href="/checkout" class="btn-primary">Proceed to Checkout</a>
+                            }
+                        }
+                        else
+                        {
+                            <a href="/checkout" class="btn-primary">Proceed to Checkout</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="section-header-container">
+            <h2 class="section-title">
+                NEW PICKS<br>ARE IN!
+            </h2>
+            <a href="/shop" class="shop-drops-btn">
+                SHOP NOW!
+            </a>
+        </div>
+
+        <div class="product-grid">
+            @foreach (var shoe in FeaturedShoes)
+            {
+                <ProductCard Id="@shoe.Id" Name="@shoe.Name" Category="@shoe.Category" Price="@shoe.Price"
+                    ImageUrl="@shoe.ImageUrl" />
+            }
+        </div>
+
+    </div>
+    <Footer />
+</div>
+
+@code {
+    private bool IsUserLoggedIn = false;
+    private string tempGuestEmail = "";
+
+    [SupplyParameterFromQuery] public bool? Recovered { get; set; }
+    [SupplyParameterFromQuery] public string? Code { get; set; }
+
+    private bool IsRecoveredSession = false;
+    private string DiscountCode = "";
+
+    protected override void OnParametersSet()
+    {
+        if (Recovered == true)
+        {
+            IsRecoveredSession = true;
+            DiscountCode = Code ?? "WELCOME";
+        }
+    }
+
+    private void SaveGuestEmail()
+    {
+        if (!string.IsNullOrWhiteSpace(tempGuestEmail) && tempGuestEmail.Contains("@"))
+        {
+            MyCart.SetGuestEmail(tempGuestEmail);
+        }
+    }
+
+    // Data for New Picks
+    List<Shoe> FeaturedShoes = new List<Shoe>
+{
+new Shoe { Id = 1, Name = "Pirouette Flow", Price = 2100.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-2.png" },
+new Shoe { Id = 2, Name = "Pirouette Sprint", Price = 2180.00, Category = "Street Ballet Sneakers", ImageUrl =
+"/images/product-3.png" },
+new Shoe { Id = 3, Name = "Velvet Rush", Price = 1845.50, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-4.png" },
+new Shoe { Id = 4, Name = "Leap Stride", Price = 2389.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-5.png" },
+};
+
+    public class Shoe
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public double Price { get; set; }
+        public string Category { get; set; } = string.Empty;
+        public string ImageUrl { get; set; } = string.Empty;
+    }
+}

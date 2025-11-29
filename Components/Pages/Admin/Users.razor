@@ -1,0 +1,192 @@
+@page "/admin/users"
+@layout crmproj.Components.Layout.AdminLayout
+@using crmproj.Models
+@rendermode InteractiveServer
+
+<PageTitle>User Management - Admin</PageTitle>
+
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">User Management</h1>
+        <p class="text-gray-600 text-sm">Manage admins and staff members.</p>
+    </div>
+    <button @onclick="OpenAddModal" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition flex items-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        Add New User
+    </button>
+</div>
+
+<div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Active</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            @foreach (var user in UserList)
+            {
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+                                @user.FullName.Substring(0,1)
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">@user.FullName</div>
+                                <div class="text-sm text-gray-500">@user.Email</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @if (user.Role == "Admin")
+                        {
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">Admin</span>
+                        }
+                        else
+                        {
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">Staff</span>
+                        }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                         @if (user.Status == "Active")
+                        {
+                            <span class="text-green-600 text-xs font-bold">● Active</span>
+                        }
+                        else
+                        {
+                            <span class="text-red-500 text-xs font-bold">● Locked</span>
+                        }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        @user.LastActive.ToString("MMM dd, HH:mm")
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button @onclick="() => EditUser(user)" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                        <button @onclick="() => DeleteUser(user)" class="text-red-600 hover:text-red-900">Remove</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (showModal)
+{
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+            <h2 class="text-xl font-bold mb-4">@(currentUser.Id == 0 ? "Add New User" : "Edit User")</h2>
+            
+            <form @onsubmit="SaveUser">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Full Name</label>
+                    <input @bind="currentUser.FullName" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" type="text">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input @bind="currentUser.Email" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" type="email">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Role</label>
+                    <select @bind="currentUser.Role" class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                        <option value="Staff">Staff</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+
+                 <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Status</label>
+                    <select @bind="currentUser.Status" class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                        <option value="Active">Active</option>
+                        <option value="Locked">Locked</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end">
+                    <button type="button" @onclick="CloseModal" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded mr-2 focus:outline-none focus:shadow-outline">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                        Save User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@code {
+    // FIXED: Renamed 'Users' to 'UserList' to avoid name conflict with the page class
+    private List<AppUser> UserList = new List<AppUser>
+    {
+        new AppUser { Id = 1, FullName = "Admin User", Email = "admin@shoestore.com", Role = "Admin", Status = "Active", LastActive = DateTime.Now.AddMinutes(-5) },
+        new AppUser { Id = 2, FullName = "John Staff", Email = "john@shoestore.com", Role = "Staff", Status = "Active", LastActive = DateTime.Now.AddHours(-2) },
+        new AppUser { Id = 3, FullName = "Sarah Manager", Email = "sarah@shoestore.com", Role = "Admin", Status = "Locked", LastActive = DateTime.Now.AddDays(-1) },
+    };
+
+    private bool showModal = false;
+    private AppUser currentUser = new AppUser();
+
+    private void OpenAddModal()
+    {
+        currentUser = new AppUser(); // Reset form
+        showModal = true;
+    }
+
+    private void CloseModal()
+    {
+        showModal = false;
+    }
+
+    private void EditUser(AppUser user)
+    {
+        currentUser = new AppUser 
+        { 
+            Id = user.Id, 
+            FullName = user.FullName, 
+            Email = user.Email, 
+            Role = user.Role,
+            Status = user.Status,
+            LastActive = user.LastActive
+        };
+        showModal = true;
+    }
+
+    private void SaveUser()
+    {
+        if (currentUser.Id == 0)
+        {
+            // ADD NEW
+            // FIXED: Using UserList here
+            currentUser.Id = UserList.Count > 0 ? UserList.Max(u => u.Id) + 1 : 1;
+            currentUser.LastActive = DateTime.Now;
+            UserList.Add(currentUser);
+        }
+        else
+        {
+            // UPDATE EXISTING
+            // FIXED: Using UserList here
+            var userToUpdate = UserList.FirstOrDefault(u => u.Id == currentUser.Id);
+            if (userToUpdate != null)
+            {
+                userToUpdate.FullName = currentUser.FullName;
+                userToUpdate.Email = currentUser.Email;
+                userToUpdate.Role = currentUser.Role;
+                userToUpdate.Status = currentUser.Status;
+            }
+        }
+        showModal = false;
+    }
+
+    private void DeleteUser(AppUser user)
+    {
+        // FIXED: Using UserList here
+        UserList.Remove(user);
+    }
+}

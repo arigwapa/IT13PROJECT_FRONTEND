@@ -1,0 +1,167 @@
+@page "/order-success"
+
+<PageTitle>Order Confirmed! - ShoeStore</PageTitle>
+
+<style>
+    /* --- PAGE LAYOUT --- */
+    .success-container {
+        background-color: #0C0809;
+        /* Dark Background */
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+        font-family: 'Manrope', sans-serif;
+        color: #FDFAFA;
+    }
+
+    .content-wrapper {
+        max-width: 28rem;
+        /* max-w-md */
+        width: 100%;
+        text-align: center;
+    }
+
+    /* --- ANIMATED ICON --- */
+    .icon-circle {
+        margin: 0 auto 2rem auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 6rem;
+        /* h-24 */
+        width: 6rem;
+        /* w-24 */
+        border-radius: 9999px;
+        /* rounded-full */
+        background-color: rgba(16, 185, 129, 0.1);
+        /* Green tint */
+        animation: bounce 1s infinite;
+    }
+
+    .check-icon {
+        height: 3rem;
+        /* h-12 */
+        width: 3rem;
+        /* w-12 */
+        color: #10b981;
+        /* Green-500 */
+    }
+
+    @@keyframes bounce {
+
+        0%,
+        100% {
+            transform: translateY(-25%);
+            animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+        }
+
+        50% {
+            transform: translateY(0);
+            animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+        }
+    }
+
+    /* --- TEXT CONTENT --- */
+    .success-title {
+        font-size: 2.25rem;
+        /* text-4xl */
+        font-weight: 800;
+        margin-bottom: 1rem;
+        color: #FDFAFA;
+    }
+
+    .success-msg {
+        font-size: 1.125rem;
+        /* text-lg */
+        color: #9ca3af;
+        /* Gray-400 */
+        margin-bottom: 2rem;
+        line-height: 1.5;
+    }
+
+    /* --- ORDER NUMBER CARD --- */
+    .order-card {
+        background-color: #1a1a1a;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        /* rounded-xl */
+        border: 1px solid #333;
+        text-align: left;
+        margin-bottom: 2rem;
+    }
+
+    .order-label {
+        font-size: 0.875rem;
+        /* text-sm */
+        color: #ECCACB;
+        /* Rose Gold */
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .order-value {
+        font-size: 1.5rem;
+        /* text-2xl */
+        font-family: monospace;
+        color: #FDFAFA;
+        font-weight: 700;
+    }
+
+    /* --- HOME BUTTON --- */
+    .btn-home {
+        display: inline-block;
+        width: 100%;
+        background-color: #c4788b;
+        /* Theme Pink */
+        color: white;
+        font-weight: 700;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        /* rounded-xl */
+        text-decoration: none;
+        transition: background-color 0.2s, transform 0.2s;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-home:hover {
+        background-color: #b06a7b;
+        /* Darker Pink */
+        transform: translateY(-2px);
+    }
+
+    .div-1 {
+        margin-bottom: 100px;
+    }
+</style>
+
+<div class="success-container div-1">
+
+    <div class="content-wrapper">
+        <div class="icon-circle">
+            <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h2 class="success-title">Order Confirmed!</h2>
+        <p class="success-msg">
+            Thank you for your purchase. We have emailed your receipt to you.
+        </p>
+
+        <div class="order-card">
+            <p class="order-label">Order Number</p>
+            <p class="order-value">#ORD-@DateTime.Now.ToString("mmss")</p>
+        </div>
+
+        <a href="/" class="btn-home">
+            Return to Home
+        </a>
+    </div>
+
+</div>
+<Footer />

@@ -1,0 +1,557 @@
+@page "/checkout"
+@using crmproj.Models
+@using crmproj.Services
+@inject CartService MyCart
+@inject NavigationManager Nav
+
+<PageTitle>Checkout - ShoeStore</PageTitle>
+
+<style>
+    /* --- 1. PAGE CONTAINER --- */
+    .checkout-container {
+        background-color: #0C0809;
+        min-height: 100vh;
+        padding: 2.5rem 1rem;
+        font-family: 'Manrope', sans-serif;
+        color: #FDFAFA;
+    }
+
+    .page-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin-bottom: 2rem;
+        color: #FDFAFA;
+    }
+
+    /* --- 2. LAYOUT --- */
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        max-width: 80rem;
+        margin: 0 auto;
+    }
+
+    @@media (min-width: 1024px) {
+        .checkout-grid {
+            grid-template-columns: 1.5fr 1fr;
+        }
+    }
+
+    /* --- 3. SECTIONS & HEADERS --- */
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #ECCACB;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #374151;
+        padding-bottom: 0.5rem;
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+    }
+
+    /* --- 4. INPUT FIELDS --- */
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background-color: #151515;
+        border: 1px solid #FDFAFA;
+        border-radius: 0.5rem;
+        color: #FDFAFA;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+        border-color: #c4788b;
+        box-shadow: 0 0 0 2px rgba(196, 120, 139, 0.2);
+    }
+
+    .form-input::placeholder {
+        color: #6b7280;
+    }
+
+    /* --- 5. PAYMENT OPTIONS --- */
+    .payment-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: rgba(196, 120, 139, 0.1);
+        border: 1px solid #c4788b;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .radio-group {
+        display: flex;
+        align-items: center;
+    }
+
+    .radio-input {
+        height: 1.25rem;
+        width: 1.25rem;
+        accent-color: #c4788b;
+        margin-right: 0.75rem;
+    }
+
+    .payment-label {
+        font-weight: 700;
+        color: #FDFAFA;
+    }
+
+    .card-icons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .card-icon {
+        height: 1.5rem;
+        width: 2.5rem;
+        background-color: #e5e7eb;
+        border-radius: 0.25rem;
+        opacity: 0.8;
+    }
+
+    /* --- 6. CHECKBOXES (NEW STYLE) --- */
+    .checkbox-section {
+        margin-bottom: 2rem;
+        margin-top: 2rem;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        cursor: pointer;
+    }
+
+    .checkbox-box {
+        appearance: none;
+        -webkit-appearance: none;
+        height: 1.5rem;
+        width: 1.5rem;
+        background-color: white;
+        /* White square like image */
+        border-radius: 0.2rem;
+        margin-right: 1rem;
+        flex-shrink: 0;
+        display: grid;
+        place-content: center;
+        cursor: pointer;
+    }
+
+    /* Inner check mark (black square when checked) */
+    .checkbox-box::before {
+        content: "";
+        width: 0.8rem;
+        height: 0.8rem;
+        background-color: #0C0809;
+        transform: scale(0);
+        transition: 120ms transform ease-in-out;
+        border-radius: 2px;
+    }
+
+    .checkbox-box:checked::before {
+        transform: scale(1);
+    }
+
+    .checkbox-text {
+        color: #FDFAFA;
+        font-size: 1rem;
+        line-height: 1.5rem;
+        /* Aligns vertically with checkbox */
+    }
+
+    .newsletter-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #FDFAFA;
+        margin-top: 2rem;
+        margin-bottom: 0.75rem;
+    }
+
+    /* --- 7. ORDER SUMMARY (Right Column) --- */
+    .summary-box {
+        background-color: #1a1a1a;
+        padding: 2rem;
+        border-radius: 1rem;
+        border: 1px solid #333;
+        margin-bottom: 2rem;
+    }
+
+    .summary-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #374151;
+    }
+
+    /* ... (Rest of summary styles same as before) ... */
+    .summary-img-wrapper {
+        height: 4rem;
+        width: 4rem;
+        background-color: #F3E5E5;
+        border-radius: 0.375rem;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .summary-img {
+        height: 100%;
+        width: 100%;
+        object-fit: contain;
+    }
+
+    .qty-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background-color: #6b7280;
+        color: white;
+        font-size: 0.75rem;
+        height: 1.25rem;
+        width: 1.25rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+
+    .summary-details h4 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #FDFAFA;
+        margin: 0;
+    }
+
+    .summary-details p {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin: 0;
+    }
+
+    .summary-price {
+        margin-left: auto;
+        font-weight: 600;
+        color: #d1d5db;
+    }
+
+    .totals-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        color: #9ca3af;
+        font-size: 0.95rem;
+    }
+
+    .grand-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #374151;
+    }
+
+    .grand-total-label {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #FDFAFA;
+    }
+
+    .grand-total-val {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #D8AD9C;
+    }
+
+    /* Product Summary Card */
+    .product-summary-card {
+        background-color: #FFF5F5;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        display: flex;
+        gap: 1.5rem;
+        align-items: flex-start;
+        color: #333;
+        margin-top: 2rem;
+    }
+
+    .product-thumb-box {
+        width: 8rem;
+        height: 8rem;
+        background-color: black;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .product-thumb-img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .product-info-col h3 {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #8B5E66;
+        text-transform: uppercase;
+        margin: 0 0 0.25rem 0;
+        line-height: 1.2;
+    }
+
+    .product-info-col h4 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #8B5E66;
+        text-transform: uppercase;
+        margin: 0 0 1rem 0;
+        line-height: 1;
+    }
+
+    .info-row {
+        font-size: 0.9rem;
+        color: #4B5563;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+    }
+
+    .info-price {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #8B5E66;
+        margin-top: 1rem;
+    }
+
+    /* --- BUTTONS --- */
+    .btn-pay {
+        background-color: #c4788b;
+        color: white;
+        width: 100%;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-top: 1rem;
+    }
+
+    .btn-pay:hover {
+        background-color: #b06a7b;
+    }
+
+    .div-1 {
+        margin-bottom: 100px;
+    }
+
+    .div-2 {
+        margin-top: 17px;
+    }
+</style>
+
+<div class="checkout-container div-1">
+    <div class="checkout-grid">
+
+        <div>
+            <h1 class="page-title">Checkout</h1>
+
+            <form @onsubmit="PlaceOrder">
+
+                <div class="form-section">
+                    <h2 class="section-title">Contact Information</h2>
+                    <input type="email" required value="@MyCart.GuestEmail" placeholder="Email Address*"
+                        class="form-input" />
+                </div>
+
+                <!-- 
+                   1. BILLING ADDRESS (Always Visible) 
+                -->
+                <div class="form-section">
+                    <h2 class="section-title">Billing Address</h2>
+                    <div class="input-row form-group">
+                        <input type="text" required placeholder="First Name*" class="form-input" />
+                        <input type="text" required placeholder="Last Name*" class="form-input" />
+                    </div>
+                    <div class="form-group">
+                        <input type="text" required placeholder="Address*" class="form-input" />
+                    </div>
+                    <div class="input-row">
+                        <input type="text" required placeholder="City*" class="form-input" />
+                        <input type="text" required placeholder="Postal Code*" class="form-input" />
+                    </div>
+                    <div class="form-group div-2">
+                        <input type="text" required placeholder="Phone Number*" class="form-input" />
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">Payment</h2>
+
+                    <!-- Credit Card Option -->
+                    <div class="payment-option">
+                        <div class="radio-group">
+                            <input type="radio" name="paymentMethod" checked="@(selectedPayment == "CreditCard")"
+                                @onchange="@(() => selectedPayment = "CreditCard")" class="radio-input" />
+                            <span class="payment-label">Credit Card</span>
+                        </div>
+                        <div class="card-icons">
+                            <div class="card-icon"></div>
+                            <div class="card-icon"></div>
+                        </div>
+                    </div>
+
+                    <!-- Cash on Delivery Option -->
+                    <div class="payment-option div-2">
+                        <div class="radio-group">
+                            <input type="radio" name="paymentMethod" checked="@(selectedPayment == "COD")"
+                                @onchange="@(() => selectedPayment = "COD")" class="radio-input" />
+                            <span class="payment-label">Cash on Delivery</span>
+                        </div>
+                    </div>
+
+                    <!-- CONDITION 1: Show CARD inputs if Credit Card is selected -->
+                    @if (selectedPayment == "CreditCard")
+                    {
+                        <div class="form-group">
+                            <input type="text" required placeholder="Card Number" class="form-input" />
+                        </div>
+                        <div class="input-row">
+                            <input type="text" required placeholder="MM / YY" class="form-input" />
+                            <input type="text" required placeholder="CVC" class="form-input" />
+                        </div>
+                    }
+
+                    <!-- 
+                       CONDITION 2: Show SHIPPING ADDRESS inputs if COD is selected 
+                    -->
+                    @if (selectedPayment == "COD")
+                    {
+                        <div style="margin-top: 1.5rem; border-top: 1px solid #374151; padding-top: 1.5rem;">
+                            <h4 style="color: #ECCACB; margin-bottom: 1rem; font-weight: 700;">Shipping Address</h4>
+                            <div class="input-row form-group">
+                                <input type="text" required placeholder="First Name*" class="form-input" />
+                                <input type="text" required placeholder="Last Name*" class="form-input" />
+                            </div>
+                            <div class="form-group">
+                                <input type="text" required placeholder="Address*" class="form-input" />
+                            </div>
+                            <div class="input-row">
+                                <input type="text" required placeholder="City*" class="form-input" />
+                                <input type="text" required placeholder="Postal Code*" class="form-input" />
+                            </div>
+                            <div class="form-group div-2">
+                                <input type="text" required placeholder="Phone Number*" class="form-input" />
+                            </div>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="checkbox-section">
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="checkbox-box" />
+                        <span class="checkbox-text">My billing and delivery information are the same</span>
+                    </label>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="checkbox-box" />
+                        <span class="checkbox-text">I’m 13+ year old</span>
+                    </label>
+
+                    <h4 class="newsletter-title">Also want product updates with our newsletter?</h4>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="checkbox-box" />
+                        <span class="checkbox-text">Yes, I’d like to receive emails about exclusive sales and
+                            more.</span>
+                    </label>
+
+                </div>
+                <button type="submit" class="btn-pay">
+                    Pay ₱@MyCart.CartItems.Sum(i => i.Product.Price * i.Quantity).ToString("0.00")
+                </button>
+            </form>
+        </div>
+
+        <div>
+            <div class="summary-box">
+                <h2 class="section-title" style="border-bottom: none;">Order Summary</h2>
+                <div class="totals-row" style="margin-top: 1rem;">
+                    <span>Subtotal</span>
+                    <span>₱@MyCart.CartItems.Sum(i => i.Product.Price * i.Quantity).ToString("0.00")</span>
+                </div>
+                <div class="totals-row">
+                    <span>Shipping</span>
+                    <span style="color: #10b981;">Free</span>
+                </div>
+                <div class="grand-total">
+                    <span class="grand-total-label">Total</span>
+                    <span class="grand-total-val">₱@MyCart.CartItems.Sum(i => i.Product.Price *
+                                                i.Quantity).ToString("0.00")</span>
+                </div>
+            </div>
+
+            <div style="position: sticky; top: 2rem;">
+                <h2 class="section-title" style="color: #FDFAFA; margin-top: 2rem;">Order Details</h2>
+
+                @foreach (var item in MyCart.CartItems)
+                {
+                    <div class="product-summary-card">
+                        <div class="product-thumb-box">
+                            <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="product-thumb-img" />
+                        </div>
+                        <div class="product-info-col">
+                            <h3>ARABESQUE -</h3>
+                            <h4>@item.Product.Name.ToUpper()</h4>
+                            <p class="info-row">@item.Product.Category</p>
+                            <p class="info-row">Enamel Blue/ University White</p>
+                            <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem;">
+                                <p class="info-row">Size @item.Size</p>
+                                <p class="info-row">Quantity @item.Quantity</p>
+                            </div>
+                            <p class="info-price">Php @((item.Product.Price * item.Quantity).ToString("N2"))</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<Footer />
+
+@code {
+    // 1. Initialize the default payment method (Defaulted to CreditCard)
+    private string selectedPayment = "CreditCard";
+
+    private void PlaceOrder()
+    {
+        MyCart.ClearCart();
+        Nav.NavigateTo("/order-success");
+    }
+}

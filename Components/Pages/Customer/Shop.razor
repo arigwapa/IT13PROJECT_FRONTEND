@@ -1,0 +1,318 @@
+@page "/shop"
+@rendermode InteractiveServer
+@using crmproj.Models
+
+<PageTitle>Shop All - ShoeStore</PageTitle>
+
+<style>
+    /* --- PAGE LAYOUT STYLES --- */
+    .shop-container {
+        background-color: #0C0809;
+        min-height: 100vh;
+        width: 100%;
+        padding-bottom: 50px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* --- 2. HERO SECTION (Updated to Card Style) --- */
+    .hero-banner {
+        position: relative;
+        /* Gradient: Dark top, Rose/Pink bottom */
+        background: linear-gradient(to bottom, #0C0809 40%, #E3B6B6);
+
+        /* Rounded corners like the image */
+        border-radius: 2.5rem;
+
+        /* Spacing */
+        padding: 3rem;
+        margin-top: 2rem;
+        margin-bottom: 5rem;
+
+        /* MARGINS: Centers the card and adds space on left/right */
+        margin-left: auto;
+        margin-right: auto;
+        width: calc(100% - 4rem);
+        /* 100% width minus 2rem on each side */
+        max-width: 80rem;
+        /* Stops it from getting too wide on big screens */
+
+        color: white;
+        box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.3);
+        height: 26rem;
+        overflow: hidden;
+
+        /* Flex layout to align text left and image right */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 10;
+        text-align: left;
+        /* Text aligned to left */
+        max-width: 500px;
+        /* Limits text width */
+        margin-left: 2rem;
+        margin-top: 6rem;
+    }
+
+    .hero-subtitle {
+        color: #FDFAFA;
+        font-size: 1.5rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .hero-title {
+        color: #FDFAFA;
+        font-size: 5rem;
+        /* Big bold text */
+        font-weight: 700;
+        margin-bottom: 1rem;
+        line-height: 1;
+    }
+
+    .hero-desc {
+        color: #FDFAFA;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.9;
+    }
+
+    .hero-image {
+        position: absolute;
+        right: -2rem;
+        top: 50%;
+        transform: translateY(-50%);
+
+        /* UPDATED: Increased from 110% to 135% */
+        height: 190%;
+
+        width: auto;
+        object-fit: contain;
+        z-index: 1;
+    }
+
+    /* Responsive: Stack on mobile */
+    @@media (max-width: 768px) {
+        .hero-banner {
+            height: auto;
+            flex-direction: column;
+            text-align: center;
+            padding: 2rem;
+            width: calc(100% - 2rem);
+        }
+
+        .hero-content {
+            margin-left: 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero-image {
+            position: relative;
+            right: auto;
+            top: auto;
+            transform: none;
+            height: 200px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+        }
+    }
+
+    /* --- SIDEBAR FILTERS --- */
+    .filter-section h3 {
+        color: #FDFAFA;
+        /* Updated to white for visibility on dark bg */
+    }
+
+    .filter-btn {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        transition: background-color 0.2s;
+        color: #9ca3af;
+        /* Gray text default */
+    }
+
+    .filter-btn:hover {
+        background-color: #333;
+        color: white;
+    }
+
+    .filter-btn.active {
+        font-weight: 700;
+        color: #c4788b;
+        /* Pink active text */
+        background-color: #333;
+    }
+
+    /* --- MAIN CONTENT AREA --- */
+    .results-text {
+        color: #9ca3af;
+    }
+
+    .sort-select {
+        background-color: #1f2937;
+        color: white;
+        border: 1px solid #374151;
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+    }
+
+    .div-1 {
+        margin-bottom: 100px;
+    }
+</style>
+
+<div class="shop-container div-1">
+
+    <div class="hero-banner">
+        <div class="hero-content">
+            <p class="hero-subtitle">Limited time only</p>
+            <h1 class="hero-title">Get 30% off</h1>
+            <p class="hero-desc">
+                At <span style="font-weight: 600;">Arabesque</span>, we believe movement is an art form.
+            </p>
+        </div>
+        <img src="/images/product-1.png" alt="Promotional Shoes" class="hero-image" />
+    </div>
+
+    <div class="flex flex-col md:flex-row gap-8 px-4 max-w-7xl mx-auto">
+
+        <aside class="w-full md:w-64 flex-shrink-0 space-y-8 filter-section">
+            <div>
+                <h3 class="font-bold text-xl mb-4">Categories</h3>
+                <div class="space-y-2">
+                    <button @onclick='() => FilterCategory("All")'
+                        class="filter-btn @(selectedCategory == "All" ? "active" : "")">
+                        All Shoes
+                    </button>
+                    <button @onclick='() => FilterCategory("Ballet Flats Sneakers")'
+                        class="filter-btn @(selectedCategory == "Ballet Flats Sneakers" ? "active" : "")">
+                        Ballet Flats
+                    </button>
+                    <button @onclick='() => FilterCategory("Street Ballet Sneakers")'
+                        class="filter-btn @(selectedCategory == "Street Ballet Sneakers" ? "active" : "")">
+                        Street Ballet
+                    </button>
+
+                </div>
+            </div>
+
+            <div>
+                <h3 class="font-bold text-xl mb-4">Price Range</h3>
+                <input type="range" min="0" max="5000"
+                    class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                    <span>₱0</span>
+                    <span>₱5000+</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1">
+
+            <div class="flex justify-between items-center mb-6">
+                <p class="results-text">Showing <span class="font-bold text-white">@FilteredShoes.Count</span> results
+                </p>
+
+                <select @onchange="SortShoes" class="sort-select">
+                    <option value="featured">Sort by: Featured</option>
+                    <option value="low-high">Price: Low to High</option>
+                    <option value="high-low">Price: High to Low</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var shoe in FilteredShoes)
+                {
+                    <div style="height: 400px;">
+                        <ProductCard Id="@shoe.Id" Name="@shoe.Name" Category="@shoe.Category" Price="@shoe.Price"
+                            ImageUrl="@shoe.ImageUrl" />
+                    </div>
+                }
+            </div>
+
+            @if (FilteredShoes.Count == 0)
+            {
+                <div class="text-center py-20">
+                    <p class="text-gray-500 text-lg">No shoes found in this category.</p>
+                    <button @onclick='() => FilterCategory("All")'
+                        class="mt-4 text-blue-600 font-bold hover:underline">Clear Filters</button>
+                </div>
+            }
+
+        </main>
+    </div>
+</div>
+<Footer />
+@code {
+    // 1. UPDATED DATA
+    private List<Shoe> AllShoes = new List<Shoe>
+{
+new Shoe { Id = 1, Name = "Pirouette Flow", Price = 2100.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-2.png" },
+new Shoe { Id = 2, Name = "Pirouette Sprint", Price = 2180.00, Category = "Street Ballet Sneakers", ImageUrl =
+"/images/product-3.png" },
+new Shoe { Id = 3, Name = "Velvet Rush", Price = 1845.50, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-4.png" },
+new Shoe { Id = 4, Name = "Leap Stride", Price = 2389.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-5.png" },
+// Added the extra ones from your original list for completeness, updated IDs to be unique
+new Shoe { Id = 5, Name = "Pirouette Sprint", Price = 2180.00, Category = "Street Ballet Sneakers", ImageUrl =
+"/images/product-3.png" },
+new Shoe { Id = 6, Name = "Pirouette Flow", Price = 2100.99, Category = "Ballet Flats Sneakers", ImageUrl =
+"/images/product-2.png" },
+};
+
+    // 2. STATE VARIABLES
+    private List<Shoe> FilteredShoes = new();
+    private string selectedCategory = "All";
+
+    // 3. INITIALIZATION
+    protected override void OnInitialized()
+    {
+        FilteredShoes = AllShoes.ToList();
+    }
+
+    // 4. FILTER FUNCTION
+    private void FilterCategory(string category)
+    {
+        selectedCategory = category;
+        if (category == "All")
+        {
+            FilteredShoes = AllShoes.ToList();
+        }
+        else
+        {
+            FilteredShoes = AllShoes.Where(s => s.Category == category).ToList();
+        }
+    }
+
+    // 5. SORT FUNCTION
+    private void SortShoes(ChangeEventArgs e)
+    {
+        var sortOption = e.Value?.ToString();
+
+        if (sortOption == "low-high")
+        {
+            FilteredShoes = FilteredShoes.OrderBy(s => s.Price).ToList();
+        }
+        else if (sortOption == "high-low")
+        {
+            FilteredShoes = FilteredShoes.OrderByDescending(s => s.Price).ToList();
+        }
+        else
+        {
+            FilteredShoes = FilteredShoes.OrderBy(s => s.Id).ToList();
+        }
+    }
+}

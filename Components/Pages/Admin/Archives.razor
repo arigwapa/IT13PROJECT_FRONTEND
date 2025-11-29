@@ -1,0 +1,663 @@
+@page "/admin/archive"
+@layout crmproj.Components.Layout.AdminLayout
+@using crmproj.Models
+@rendermode InteractiveServer
+
+<PageTitle>Product Archive - Admin</PageTitle>
+
+<style>
+    /* --- Scoped Styles --- */
+    .page-container {
+        font-family: 'Poppins', sans-serif;
+        color: #1f2937;
+    }
+
+    /* Header & Controls */
+    .main-heading {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #111;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .top-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        gap: 1rem;
+    }
+
+    .control-group-left {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-white {
+        background: white;
+        border: 1px solid #e5e7eb;
+        color: #374151;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-white:hover {
+        border-color: #d1d5db;
+        background: #f9fafb;
+    }
+
+    .badge-count {
+        background-color: #f3f4f6;
+        /* Changed to gray for archive */
+        color: #4b5563;
+        font-size: 0.75rem;
+        padding: 0.1rem 0.4rem;
+        border-radius: 99px;
+        font-weight: 600;
+    }
+
+    .result-text {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-left: 0.5rem;
+    }
+
+    /* Content Card */
+    .content-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .card-header-bar {
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .back-arrow {
+        color: #9ca3af;
+        cursor: pointer;
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #111;
+    }
+
+    /* Archive specific badge */
+    .badge-archive {
+        background-color: #f3f4f6;
+        color: #6b7280;
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+
+    .inner-search {
+        position: relative;
+    }
+
+    .inner-search input {
+        padding: 0.5rem 2.5rem 0.5rem 2.5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 2rem;
+        width: 250px;
+        font-size: 0.875rem;
+        outline: none;
+    }
+
+    .inner-search input:focus {
+        border-color: #B26B7E;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+    }
+
+    .filter-icon {
+        position: absolute;
+        right: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        cursor: pointer;
+    }
+
+    /* Table */
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .custom-table th {
+        background-color: #f9fafb;
+        text-align: left;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .custom-table td {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f3f4f6;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        color: #374151;
+        opacity: 0.9;
+        /* Slight fade for archived items */
+    }
+
+    .custom-table tr:hover {
+        background-color: #fafbff;
+        opacity: 1;
+    }
+
+    .col-checkbox input {
+        width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 4px;
+        border: 1px solid #d1d5db;
+        accent-color: #6b7280;
+    }
+
+    /* Product Info Cell */
+    .product-info-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .table-thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        object-fit: cover;
+        border: 1px solid #e5e7eb;
+        background-color: #f9fafb;
+        filter: grayscale(80%);
+        /* Grayscale images for archive */
+    }
+
+    .product-name-cell {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .prod-name {
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .prod-sub {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+
+    /* Archived Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #4b5563;
+        font-weight: 600;
+        font-size: 0.8rem;
+        background: #f3f4f6;
+        padding: 0.25rem 0.75rem;
+        border-radius: 99px;
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        background-color: #9ca3af;
+        border-radius: 50%;
+    }
+
+    .action-cell {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .action-icon {
+        color: #9ca3af;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+    /* Action Hover Colors */
+    .action-icon.restore:hover {
+        color: #059669;
+    }
+
+    /* Green for restore */
+    .action-icon.delete:hover {
+        color: #ef4444;
+    }
+
+    /* Red for delete */
+
+    .view-details {
+        color: #6b7280;
+        font-weight: 500;
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    .view-details:hover {
+        text-decoration: underline;
+        color: #111;
+    }
+
+    .price-text {
+        font-weight: 600;
+        color: #6b7280;
+    }
+
+    .stock-text {
+        color: #6b7280;
+    }
+
+    /* Pagination */
+    .pagination-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+    }
+
+    .page-btn {
+        background: white;
+        border: 1px solid #e5e7eb;
+        padding: 0.4rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        color: #374151;
+    }
+
+    .page-numbers {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .page-num {
+        width: 2rem;
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .page-num.active {
+        background-color: #f3f4f6;
+        color: #374151;
+        font-weight: 600;
+    }
+
+    /* Modals - Reuse existing styles but simpler */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-box {
+        background: white;
+        width: 600px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        background: #f9fafb;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    .detail-image-large {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        border: 1px solid #e5e7eb;
+        filter: grayscale(50%);
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .detail-item {
+        margin-bottom: 1rem;
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
+    }
+
+    .detail-value {
+        font-size: 1rem;
+        color: #111;
+        font-weight: 500;
+    }
+</style>
+
+<div class="page-container">
+
+    <div class="main-heading">
+        <span>Archived Products</span>
+        <div class="btn-white" style="border-radius: 2rem; padding: 0.5rem 1rem; color: #9ca3af;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <span style="margin-left: 0.5rem;">Search Archive</span>
+        </div>
+    </div>
+
+    <div class="top-controls">
+        <div class="control-group-left">
+            <button class="btn-white">0 Selected</button>
+            <button class="btn-white">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+                    </path>
+                </svg>
+                Filter
+            </button>
+            <span class="result-text">@ProductList.Count Items Archived</span>
+        </div>
+
+        <div class="control-group-left">
+            <button class="btn-white">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                Export Archive
+            </button>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="card-header-bar">
+            <div class="header-left">
+                <a href="/admin/products"
+                    style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem;">
+                    <svg class="back-arrow" width="20" height="20" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7">
+                        </path>
+                    </svg>
+                    <span class="section-title">Archive</span>
+                </a>
+                <span class="badge-archive">Inactive</span>
+            </div>
+            <div class="inner-search">
+                <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" placeholder="Search ID or Name" />
+            </div>
+            <div style="width: 20px;"></div>
+        </div>
+
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th class="col-checkbox"><input type="checkbox" /></th>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Original Price</th>
+                    <th>Stock Left</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ProductList.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 3rem;">
+                            <span style="color: #9ca3af;">No archived items found.</span>
+                        </td>
+                    </tr>
+                }
+                @foreach (var shoe in ProductList)
+                {
+                    <tr>
+                        <td class="col-checkbox"><input type="checkbox" /></td>
+                        <td style="font-weight: 500; color: #9ca3af;">#306@(shoe.Id)</td>
+                        <td>
+                            <div class="product-info-wrapper">
+                                <img src="@shoe.ImageUrl" class="table-thumb" alt="Shoe" />
+                                <div class="product-name-cell">
+                                    <span class="prod-name">@shoe.Name</span>
+                                    <span class="prod-sub">@shoe.Brand</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@shoe.Category</td>
+                        <td class="price-text">₱ @shoe.Price.ToString("N2")</td>
+                        <td class="stock-text">@shoe.Stock</td>
+                        <td>
+                            <div class="status-badge">
+                                <div class="status-dot"></div> @shoe.Status
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-cell">
+                                <svg @onclick="() => RestoreProduct(shoe)" class="action-icon restore"
+                                    title="Restore to Active" width="18" height="18" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+                                </svg>
+
+                                <svg @onclick="() => DeletePermanently(shoe)" class="action-icon delete"
+                                    title="Delete Permanently" width="18" height="18" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                    </path>
+                                </svg>
+
+                                <span class="view-details" @onclick="() => OpenDetailsModal(shoe)">Details</span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="pagination-footer">
+            <button class="page-btn">← Previous</button>
+            <div class="page-numbers">
+                <div class="page-num active">1</div>
+            </div>
+            <button class="page-btn">Next →</button>
+        </div>
+    </div>
+</div>
+
+@if (showDetailsModal)
+{
+    <div class="modal-overlay">
+        <div class="modal-box" style="width: 700px;">
+            <div class="modal-header">
+                Archived Product Details
+            </div>
+
+            <div class="modal-body">
+                <div class="details-grid">
+                    <div>
+                        @if (!string.IsNullOrEmpty(currentShoe.ImageUrl))
+                        {
+                            <img src="@currentShoe.ImageUrl" class="detail-image-large" />
+                        }
+                        else
+                        {
+                            <div class="detail-image-large"
+                                style="background:#f3f4f6; display:flex; align-items:center; justify-content:center; color:#9ca3af;">
+                                No Image</div>
+                        }
+                    </div>
+
+                    <div>
+                        <div class="detail-item">
+                            <div class="detail-label">Product Name</div>
+                            <div class="detail-value" style="font-size: 1.25rem;">@currentShoe.Name</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Brand / Sub-Category</div>
+                            <div class="detail-value">@currentShoe.Brand</div>
+                        </div>
+
+                        <div style="display: flex; gap: 2rem;">
+                            <div class="detail-item">
+                                <div class="detail-label">Price</div>
+                                <div class="detail-value">₱ @currentShoe.Price.ToString("N2")</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Stock Remaining</div>
+                                <div class="detail-value">@currentShoe.Stock Units</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Status</div>
+                            <div class="status-badge" style="margin-top: 0.25rem;">
+                                <div class="status-dot"></div> @currentShoe.Status
+                            </div>
+                        </div>
+
+                        <div
+                            style="background: #fff1f2; padding: 0.75rem; border-radius: 6px; border: 1px solid #ffe4e6; margin-top: 1rem;">
+                            <span style="font-size: 0.8rem; color: #be185d; font-weight: 500;">
+                                Note: This product is currently hidden from the public store. Restore it to make it
+                                purchasable again.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" @onclick="() => showDetailsModal = false" class="btn-white">Close</button>
+                <button type="button" @onclick="() => { RestoreProduct(currentShoe); showDetailsModal = false; }"
+                    class="btn-white" style="color: #059669; border-color: #059669;">Restore Product</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    public class Shoe
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Brand { get; set; } = "";
+        public string Category { get; set; } = "";
+        public double Price { get; set; }
+        public int Stock { get; set; }
+        public string ImageUrl { get; set; } = "";
+        public int AddedToCartCount { get; set; }
+        public string Status { get; set; } = "Archived"; // Default to Archived for this page
+    }
+
+    // Dummy data representing Archive
+    private List<Shoe> ProductList = new List<Shoe>
+{
+new Shoe { Id = 99, Name = "Vintage Flat 2023", Brand = "Ballet Flat Sneakers", Category = "Ballet Flat Sneakers", Price
+= 1500.00, Stock = 0, AddedToCartCount = 0, Status = "Archived", ImageUrl =
+"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=200&auto=format&fit=crop" },
+new Shoe { Id = 88, Name = "Discontinued Runner", Brand = "Running", Category = "Running", Price = 3000.00, Stock = 2,
+AddedToCartCount = 0, Status = "Archived", ImageUrl =
+"https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=200&auto=format&fit=crop" },
+};
+
+    private bool showDetailsModal = false;
+    private Shoe currentShoe = new Shoe();
+
+    private void OpenDetailsModal(Shoe shoe)
+    {
+        currentShoe = shoe;
+        showDetailsModal = true;
+    }
+
+    private void RestoreProduct(Shoe shoe)
+    {
+        // In a real app, this would make an API call to set status = Active
+        ProductList.Remove(shoe);
+        // ToastNotification.Show("Product Restored");
+    }
+
+    private void DeletePermanently(Shoe shoe)
+    {
+        // Permanent Deletion
+        ProductList.Remove(shoe);
+    }
+}
